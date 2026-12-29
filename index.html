@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8">
+<title>ZOYA</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.google.com; connect-src 'self' https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app; base-uri 'none'; form-action 'self'">
+<meta name="description" content="ZOYA: планувальник задач із проєктами, важливістю та нагадуваннями.">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#4f52e0">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="daisy.css">
+<style>
+:root{color-scheme:light dark;--color-base-100:light-dark(#fff,#1d1f24);--color-base-200:light-dark(#f4f5f7,#282b31);--color-base-300:light-dark(#e6e8ec,#33363d);--color-base-content:light-dark(#22252b,#eceef2);
+--color-primary:light-dark(#4f52e0,#7f86ff);--color-primary-content:light-dark(#fff,#10122b);--color-neutral:light-dark(#22252b,#eceef2);--color-neutral-content:light-dark(#fff,#1d1f24);--color-error:light-dark(#c9283e,#ff8290);--color-error-content:light-dark(#fff,#2b070c);
+--radius-selector:.35rem;--radius-field:.45rem;--radius-box:.6rem;--size-selector:.25rem;--size-field:.25rem;--border:1px;--depth:0;--noise:0;--fx-noise:none;
+--page:light-dark(#f9fafb,#141518);--card:var(--color-base-100);--ink:var(--color-base-content);--dim:light-dark(#626874,#a2a8b4);--line:var(--color-base-300);--soft:var(--color-base-200);--pri:var(--color-primary);--red:var(--color-error);--green:light-dark(#12804a,#4fd08b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-th=light]{color-scheme:light}:root[data-th=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font:15px/1.45 'Onest Variable',system-ui,sans-serif;overflow-x:clip}
+@layer base{button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}}
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+[hidden]{display:none!important}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,h3,p{margin:0}
+/* Бічна панель */
+#side{position:fixed;inset:0 auto 0 0;width:248px;background:var(--card);border-right:1px solid var(--line);padding:14px 12px;display:flex;flex-direction:column;gap:2px;overflow-y:auto;z-index:20}
+.logo{display:flex;align-items:center;gap:9px;font-size:20px;font-weight:700;color:var(--pri);padding:4px 8px 12px}.logo svg{width:22px;height:22px}
+#side h2{font-size:13px;font-weight:500;color:var(--dim);padding:14px 8px 4px}
+#side nav{display:grid;gap:2px}
+#side nav button{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:0 8px;border-radius:8px;text-align:start;font-weight:500}
+#side nav button:hover{background:var(--soft)}#side nav .on{background:var(--soft);font-weight:700}
+#side nav button>span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#side nav small{font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
+.sub{margin-left:17px;padding-left:9px;border-left:1px solid var(--line)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none;display:inline-block}
+.chi .chips button.on{background:var(--pri);color:var(--color-primary-content)}
+#shade{position:fixed;inset:0;background:#0008;z-index:19}
+.main{margin-left:248px}
+.topbar{display:flex;gap:10px;align-items:center;padding:10px 24px;background:var(--card);border-bottom:1px solid var(--line)}
+.topbar .input{width:min(280px,100%)}.sp{flex:1}
+.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:8px;flex:none}.ib:hover{background:var(--soft)}
+#menu{display:none}
+.in{max-width:1240px;margin:auto;padding:20px 24px 100px}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:4px 16px;flex-wrap:wrap}
+h1{font-size:24px;line-height:1.2;font-weight:700}#sum{color:var(--dim)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:16px}
+.cap{padding:10px}
+.cap textarea{display:block;width:100%;border:0;background:none;resize:none;padding:8px;min-height:42px;max-height:220px;font-size:16px;outline:0;field-sizing:content}
+.cap textarea::placeholder{color:var(--dim)}.cap:focus-within{border-color:var(--pri)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cap .select{width:auto;max-width:200px}
+.btn.on{background:var(--red);color:var(--color-error-content)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}
+.stats .card{margin:0;padding:14px}
+.stats .card>h2{font-size:14px;font-weight:500;justify-content:start;gap:9px;padding:0;min-height:32px}.stats .progress{color:var(--pri)}.stats h2 svg{padding:6px;width:32px;height:32px;border-radius:8px;background:var(--soft)}
+.stats b{display:block;font-size:24px;font-weight:700;line-height:1.2;margin-top:10px;font-variant-numeric:tabular-nums}.stats p{color:var(--dim);font-size:14px}
+.progress{display:block;margin-top:8px;height:6px;width:100%;background:var(--soft)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.tabs{display:inline-flex;gap:2px;padding:3px;background:var(--soft);border-radius:9px;margin-top:16px;max-width:100%}
+.tabs button{min-height:38px;padding:0 14px;border-radius:7px;color:var(--dim);font-weight:500;white-space:nowrap}.tabs .on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+.note{display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap;padding:6px 14px}.note p{flex:1 1 220px}
+.link{color:var(--pri);font-weight:500;min-height:40px;display:inline-flex;align-items:center}
+#list .card{margin-top:12px;overflow:hidden}
+.card>h2{font-size:16px;font-weight:700;display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 14px;min-height:50px;line-height:1.25}
+.hint{color:var(--dim);font-size:14px;padding:0 14px 10px}
+ul{list-style:none;margin:0;padding:0}
+li.t{display:grid;grid-template-columns:44px minmax(0,1fr) auto 44px;align-items:start;border-top:1px solid var(--line);padding:4px 6px 4px 4px;transition:opacity .3s,transform .3s}
+li.t:hover{background:light-dark(#fafbfc,#212329)}
+li.going{opacity:.25;transform:translateY(14px)}
+@media(prefers-reduced-motion:reduce){li.t{transition:none}}
+li.new{background:color-mix(in srgb,var(--pri) 9%,transparent)}
+.ck{width:44px;height:44px;display:grid;place-items:center;flex:none}.ck .checkbox{pointer-events:none;border-color:light-dark(#9aa0ac,#6d7380)}
+.ck[aria-checked=true] .checkbox{border-color:var(--pri)}
+.body{text-align:start;padding:11px 4px;width:100%;min-height:44px}
+.body b{font-weight:500;overflow-wrap:anywhere}.body .hi{font-weight:800}
+.body small{display:flex;gap:2px 12px;flex-wrap:wrap;color:var(--dim);font-size:13.5px;margin-top:2px}
+.body small span:first-child{display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
+.done .body b,.sd{text-decoration:line-through;color:var(--dim)}
+.body small .lv{color:var(--c);font-weight:600}.lv1{--c:var(--red)}.lv2{--c:light-dark(#a85800,#ffb84d)}.lv3{--c:var(--pri)}.lv4{--c:var(--dim)}.lh{border-left:4px solid var(--c)}
+.body .nt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;color:var(--dim);white-space:pre-line;overflow-wrap:anywhere}
+.tm{font-weight:700;padding:11px 4px;font-variant-numeric:tabular-nums;text-align:end}.tm small{display:block;font-weight:400;font-size:13.5px;color:var(--dim)}
+.bell{width:44px;height:44px;display:grid;place-items:center;border-radius:8px;color:var(--dim)}.bell:hover{background:var(--soft);color:var(--ink)}.bell.set{color:var(--pri)}.bell.set svg{fill:currentColor}
+.steps{grid-column:2/-1}.steps li{display:flex;align-items:center}.steps li span{overflow-wrap:anywhere}
+.rec{grid-column:2/-1;justify-self:start;padding:0 4px}
+.empty{padding:40px 14px;text-align:center;color:var(--dim)}.empty b{display:block;color:var(--ink);font-size:19px}
+/* Права колонка */
+.rl button{display:block;width:100%;text-align:start;padding:9px 14px;border-top:1px solid var(--line);min-height:44px}.rl button:hover{background:var(--soft)}
+.rl b{color:var(--pri);font-weight:700}.rl span{display:block;overflow-wrap:anywhere}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;height:150px;padding:0 14px 12px}
+.wk div{display:flex;flex-direction:column;justify-content:end;align-items:center;font-size:13px;color:var(--dim);gap:3px}.wk i{width:100%;max-width:26px;border-radius:5px 5px 2px 2px;background:light-dark(#b9bbf6,#474b8f);min-height:3px}.wk .now{color:var(--ink);font-weight:700}.wk .now i{background:var(--pri)}
+/* Усі задачі: дошка проєктів. Один проєкт: простий список */
+[data-scope=one] .in{max-width:860px}[data-scope=one] .cols{grid-template-columns:minmax(0,1fr)}[data-scope=one] h1{font-size:30px;display:flex;align-items:center;gap:12px}[data-scope=one] h1 .dot{width:14px;height:14px}
+#pp{height:8px;margin-top:12px;color:var(--c)}
+.board{columns:300px 2;column-gap:14px}#list .board{margin-top:12px}#list .board .card{margin:0 0 12px}.board .card{break-inside:avoid;border-top:3px solid var(--c)}
+.board .gh{display:flex;align-items:center;gap:8px;width:100%;text-align:start;padding:10px 14px 0;min-height:44px;font-size:16px;font-weight:700}.board .gh span{flex:1;overflow-wrap:anywhere}.board .gh small{font-weight:400;font-size:14px;color:var(--dim)}.board .gh:hover span{text-decoration:underline}
+.board .progress{width:auto;margin:6px 14px 12px;color:var(--c)}.board .free{color:var(--dim);padding:0 14px 6px}.board .plus{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 14px;color:var(--dim);border-top:1px solid var(--line)}.board .plus:hover{background:var(--soft);color:var(--ink)}
+.board .body small span:first-child,[data-solo=true] .body small span:first-child{display:none}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:0 14px;flex-wrap:wrap}.bar .link{margin-top:16px}
+.cv{position:relative;background-size:cover;background-position:center;color:#fff}.cv::before{content:"";position:absolute;inset:0;background:linear-gradient(#0a0d1a26,#0a0d1acc)}.cv>*{position:relative}
+.board .cv{height:112px;display:flex;align-items:end}.board .card:has(.cv){border-top-width:1px;border-top-color:var(--line)}.board .cv .gh{padding:0 14px 8px;font-size:18px;text-shadow:0 1px 4px #0009}.board .cv .gh small{color:#fff}.board .cv+.progress{margin-top:12px}.board .cv~.free{padding-top:12px}
+.cb{position:absolute!important;top:6px;right:6px;width:40px;height:40px;display:grid;place-items:center;border-radius:9px;background:#0a0d1a80;color:#fff}.cb:hover{background:#0a0d1ad9}
+.nocv{position:relative}.nocv .gh{padding-right:56px}.nocv .cb{background:none;color:var(--dim)}
+.top.cv{min-height:170px;border-radius:12px;overflow:hidden;padding:16px 18px;align-items:end;align-content:end}.top.cv h1{text-shadow:0 1px 5px #0009}.top.cv #sum{color:#fff;text-shadow:0 1px 4px #0009}#cvB{position:absolute;top:10px;right:10px;background:#0a0d1a80;color:#fff;border-radius:9px;min-height:40px;padding:0 12px;display:flex;align-items:center;gap:8px}#cvB:hover{background:#0a0d1ad9}.top:not(.cv){position:relative}.top:not(.cv) #cvB{position:static;order:3;background:var(--soft);color:var(--ink)}
+#cd{width:min(620px,100%)}#cf{padding:16px 20px 24px;display:grid;gap:14px;align-content:start}#cf h2{font-size:20px;overflow-wrap:anywhere}.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.gal>div{position:relative}
+.gal .pk{display:block;width:100%;text-align:start;font-size:14px}.gal .pk i{display:block;height:84px;border-radius:9px;background-size:cover;background-position:center;border:1px solid var(--line);margin-bottom:4px}.gal .pk[aria-pressed=true] i{outline:3px solid var(--pri);outline-offset:1px}.gal .rmv{position:absolute;top:4px;right:4px;min-width:40px;height:40px;padding:0 8px;border-radius:9px;background:#0a0d1ab3;color:#fff;font-size:14px}
+#sf{padding:16px 20px 24px;display:grid;gap:12px;align-content:start}#sf p{margin:0}#sf h2{font-size:20px}#sf .hint{padding:0 0 6px}#sE:empty{display:none}.more{display:block;margin:16px auto}
+/* Чат */
+#chat{display:none}[data-scope=chat] .in{max-width:900px;padding-bottom:16px}[data-scope=chat] .in>*{display:none}[data-scope=chat] .in>#chat{display:flex;flex-direction:column;height:calc(100dvh - 101px);min-height:380px}
+.chh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.chh h1{flex:1 1 200px}.chh .select{width:auto;max-width:240px}
+#cm{flex:1;overflow-y:auto;padding:14px 2px;display:flex;flex-direction:column;gap:14px;overscroll-behavior:contain}
+.mu{align-self:flex-end;max-width:85%;background:var(--pri);color:var(--color-primary-content);border-radius:14px 14px 4px 14px;padding:10px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px}
+.ma{align-self:flex-start;max-width:min(100%,720px);overflow-wrap:anywhere;font-size:16px;line-height:1.55}.ma p,.ma ul,.ma ol{margin:0 0 10px}.ma ul,.ma ol{padding-left:22px}.ma ul{list-style:disc}.ma h4{margin:14px 0 6px;font-size:16.5px}.ma a,.src a{color:var(--pri)}.ma code{background:var(--soft);border-radius:5px;padding:1px 5px}.ma pre{background:var(--soft);border-radius:8px;padding:10px;overflow-x:auto;white-space:pre-wrap}
+.src{font-size:14px;color:var(--dim);margin-top:4px}.src ul{list-style:none;padding:0;margin:4px 0 0;display:grid;gap:4px}.act{background:var(--soft);border-radius:9px;padding:4px 12px;font-size:14.5px;display:flex;gap:4px 12px;flex-wrap:wrap;align-items:center;margin-top:6px}.act span{flex:1 1 200px}
+.st{color:var(--dim)}.cerr{color:var(--red)}.chi{margin:auto;text-align:center;max-width:520px;color:var(--dim)}.chi b{display:block;color:var(--ink);font-size:21px;margin-bottom:6px}.chi .chips{justify-content:center;margin-top:16px}.chi .chips button{color:var(--ink);background:var(--card)}
+#chf{margin:0;padding:10px}#web[aria-pressed=true]{background:var(--pri);color:var(--color-primary-content)}#chf .hint{padding:6px 8px 0;margin:0}
+@media(max-width:860px){[data-scope=chat] .in>#chat{height:calc(100dvh - 93px)}}
+@media(max-width:560px){.chh .select{flex:1;max-width:none}.chh h1{flex-basis:100%}}
+/* Вхід */
+#auth{position:fixed;inset:0;z-index:60;background:var(--page);display:grid;place-items:center;padding:20px;overflow-y:auto}body:not([data-auth=in])>aside,body:not([data-auth=in])>.main{visibility:hidden}
+#auth .card{width:100%;max-width:400px;margin:0;padding:28px 24px;display:grid;gap:14px}#auth h1{font-size:24px;line-height:1.25}#auth p{color:var(--dim)}#auth .btn{width:100%;min-height:48px;gap:10px}#auth .cerr,#acN.cerr{color:var(--red)}#auth .cerr:empty,#acN:empty{display:none}#auth .logo{padding:0}#auth small{color:var(--dim);font-size:13px}#auth a,#acd a{color:var(--pri)}
+#acd form{display:grid;gap:12px;padding:20px 20px calc(20px + env(safe-area-inset-bottom))}#acd h2{padding:0}#acd p{overflow-wrap:anywhere}#acd .btn{width:100%}
+/* Вікна */
+dialog{border:0;padding:0;margin:0 0 0 auto;height:100%;max-height:none;width:min(460px,100%);max-width:none;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0009}
+#ed,#pf,#rf{min-height:100%;padding:16px 20px 24px;display:grid;gap:14px;align-content:start}
+#ed label,#rf label{display:grid;gap:4px;font-size:14px;color:var(--dim)}
+#ed .input,#ed .select,#ed .textarea,#pf .input,#rf .input{width:100%;height:44px;font-size:16px;color:var(--ink)}#ed .textarea{height:auto;min-height:84px}
+#ed #eT{font-size:19px;font-weight:700;height:48px}
+.select{text-overflow:ellipsis;overflow:hidden}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#ed .chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:16px;min-height:44px}
+.es{display:flex;gap:6px;margin-bottom:6px;align-items:center}.es .link{flex:none;width:44px;justify-content:center;height:44px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chips button{border:1px solid var(--line);border-radius:8px;padding:0 13px;min-height:42px;font-weight:500}.chips button:hover{background:var(--soft)}.chips .on,.chips .on:hover{background:var(--pri);border-color:var(--pri);color:var(--color-primary-content)}
+h3{margin:4px 0 6px!important;font-size:16px}#pf h2,#rf h2{font-size:20px;overflow-wrap:anywhere}
+.del{color:var(--red)}#rf p{color:var(--dim);font-size:14px}
+#rd{margin:auto;height:auto;max-height:92%;border-radius:12px}
+#toast{position:fixed;inset:auto 16px max(20px,env(safe-area-inset-bottom)) 16px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:#22252b;color:#fff;border:1px solid #ffffff33;border-radius:10px;padding:4px 16px;display:flex;gap:16px;align-items:center;z-index:30;min-height:50px}
+#toast span{flex:1}#toast button{flex:none;color:#aeb3ff;font-weight:700;min-height:42px}
+@media(max-width:1080px){.cols{grid-template-columns:minmax(0,1fr)}#panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0 14px;align-items:start}}
+@media(max-width:860px){#menu{display:grid}.main{margin:0}#side{transform:translateX(-101%);visibility:hidden;transition:transform .2s,visibility .2s;width:min(290px,86vw)}#side.open{transform:none;visibility:visible}#side nav button{min-height:46px}.topbar{padding:8px 12px}.in{padding:16px 14px 100px}.stats{grid-template-columns:1fr 1fr;gap:10px}}
+@media(min-width:861px){#shade{display:none}}
+@media(max-width:560px){.cap .select{flex:1 1 40%;max-width:none;height:44px}.cap .btn{flex:1 0 auto;height:44px}.cap .sp{display:none}.tabs{display:flex}.tabs button{flex:1;padding:0 6px}.two{gap:8px}.stats .card{padding:12px}.stats b{font-size:20px}li.t{grid-template-columns:40px minmax(0,1fr) auto 40px;padding-inline:2px}.ck,.bell{width:40px}}
+@media(max-width:600px){dialog,#rd{margin:auto 0 0;height:auto;max-height:92%;width:100%;border-radius:16px 16px 0 0}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1-4 4-6 7.500-6s6.500 2 7.500 6"/></symbol><symbol id="i-work" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1.500 1.500 0 0 1 1.500-1.500h3A1.500 1.500 0 0 1 15 5v2M3 12.500h18"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 20.500h4"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/></symbol><symbol id="i-tel" viewBox="0 0 24 24"><path d="M5 4h4l1.500 5-2 1.500a12 12 0 0 0 5 5l1.500-2 5 1.500v4a1.500 1.500 0 0 1-1.500 1.500A16 16 0 0 1 3.500 5.500 1.500 1.500 0 0 1 5 4z"/></symbol><symbol id="i-img" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.500"/><path d="m4 17 5-4 3 2.500 4-4.500 4.500 5"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 5h14a1.500 1.500 0 0 1 1.500 1.500v9A1.500 1.500 0 0 1 19 17h-7l-5 4v-4H5a1.500 1.500 0 0 1-1.500-1.500v-9A1.500 1.500 0 0 1 5 5z"/><path d="M8 9.500h8M8 12.500h5"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M12 4v11m0 0 4.500-4.500M12 15l-4.500-4.500M4.500 19.500h15"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01"/></symbol>
+</defs></svg>
+<section id="auth" hidden><div class="card"><div class="logo"><svg class="i" aria-hidden="true"><use href="#i-ok"/></svg>ZOYA</div><h1>Ваші задачі в одному місці</h1><p id="aP">Увійдіть, щоб мати свої задачі на телефоні й комп’ютері. Їх бачитимете лише ви.</p>
+<p class="cerr" id="aErr" role="alert"></p><button class="btn btn-primary" id="aB">Увійти через Google</button><small><a href="privacy.html" target="_blank">Як ми зберігаємо ваші дані</a></small></div></section>
+<aside id="side" aria-label="Проєкти"><div class="logo"><svg class="i" aria-hidden="true"><use href="#i-ok"/></svg>ZOYA</div><nav id="nav"></nav></aside><div id="shade" hidden></div>
+<div class="main"><div class="topbar"><button class="ib" id="menu" aria-label="Проєкти" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button><input class="input" id="find" type="search" placeholder="Пошук" aria-label="Пошук"><span class="sp"></span><button class="ib" id="acc" aria-label="Мій акаунт" hidden><svg class="i" aria-hidden="true"><use href="#i-user"/></svg></button><button class="ib" id="th" aria-label="Світла чи темна тема"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg></button></div>
+<main class="in">
+<section id="chat" aria-label="Чат з Claude"><div class="chh"><h1>Чат з Claude</h1><select class="select" id="chs" aria-label="Попередні розмови" hidden></select><button class="btn" id="chn">Нова розмова</button><button class="btn del" id="chd" hidden>Видалити</button></div>
+<div id="cm" role="log" aria-live="off"></div>
+<form class="card cap" id="chf"><textarea id="cq" rows="1" aria-label="Повідомлення для Claude" placeholder="Що запитати в Claude?"></textarea>
+<div class="row"><button class="btn" type="button" id="web" aria-pressed="false" hidden>Шукати в інтернеті</button><span class="sp"></span><button class="btn" type="button" id="cmic" hidden>Диктувати</button><button class="btn btn-primary" id="cgo">Надіслати</button></div><p class="hint" id="webh" hidden>Claude точно пошукає в інтернеті. Список задач у цей запит не передається, лише ця розмова.</p></form></section>
+<div class="top" id="top"><h1 id="h">Усі задачі</h1><p id="sum"></p><button id="cvB" hidden><svg class="i" aria-hidden="true"><use href="#i-img"/></svg>Змінити тло</button></div><progress class="progress" id="pp" max="100" value="0" aria-label="Зроблено сьогодні" hidden></progress>
+<form class="card cap" id="cap">
+<textarea id="q" rows="1" aria-label="Нова задача" placeholder="Що треба зробити? Напишіть або надиктуйте все одразу"></textarea>
+<div class="row"><select class="select" id="qa" aria-label="Сфера або проєкт"></select>
+<select class="select" id="qd" aria-label="Скільки часу виділити"></select>
+<select class="select" id="qx" aria-label="Важливість"><option value="1">Суперважлива</option><option value="2">Важлива</option><option value="3" selected>Звичайна</option><option value="4">Неважлива</option></select><span class="sp"></span>
+<button class="btn" type="button" id="mic" hidden>Диктувати</button>
+<button class="btn" type="button" id="ai" hidden>Claude, розклади</button>
+<button class="btn btn-primary" id="add">Додати</button></div></form>
+<div class="card note" id="said" role="status" hidden><p></p><button class="link" id="undoAi">Скасувати</button><button class="link" id="hideAi">Добре</button></div>
+<div class="card note" id="smp" hidden><p>Це приклади. Натисніть квадратик, щоб виконати задачу, або саму задачу, щоб змінити її.</p><button class="link" id="smpX">Прибрати приклади</button></div>
+<div class="card note" id="inst" hidden><p></p><button class="link" id="instB"></button></div>
+<div class="stats" id="stats"></div>
+<div class="cols"><div><div class="bar"><div class="tabs" id="tabs"></div><button class="link" id="plan" hidden>Claude, сплануй день</button><button class="link" id="rank" hidden>Claude, розстав важливість</button></div><div id="list"><p class="empty">Завантажую задачі…</p></div></div><div id="panels"></div></div>
+</main></div>
+<dialog id="dlg" aria-label="Задача"><form id="ed" method="dialog">
+<label>Задача<input class="input" id="eT" autocomplete="off"></label>
+<label>Нотатка<textarea class="textarea" id="eO" rows="3" placeholder="Деталі, посилання, телефони"></textarea></label>
+<div><h3>Скільки часу виділити</h3><div class="chips" id="eL" role="group" aria-label="Скільки часу виділити"></div></div>
+<div><h3>Важливість</h3><div class="chips" id="eV" role="group" aria-label="Важливість"></div><p class="hint" id="eVh" style="padding:6px 0 0;margin:0"></p></div>
+<label>Складність<select class="select" id="eW"><option value="">Звичайна</option><option value="hard">Важка, на ранок</option><option value="easy">Легка, на потім</option></select></label>
+<label>Кому передзвонити<input class="input" id="eC" autocomplete="off" maxlength="120" placeholder="Ім’я, якщо це дзвінок"></label>
+<div class="two"><label>Термін виконання<input class="input" id="eU" type="date"></label><label>Сфера або проєкт<select class="select" id="eA"></select></label>
+<label class="mv">Повтор<select class="select" id="eR"><option value="">Не повторювати</option><option value="day">Щодня</option><option value="wd">У будні</option><option value="week">Щотижня</option><option value="month">Щомісяця</option></select></label>
+<label>У списку з дня<input class="input" id="eD" type="date"></label><label>Почати о<input class="input" id="eH" type="time"></label></div>
+<label>Нагадати<select class="select" id="eN"><option value="">Без нагадування</option><option value="0">У цей час</option><option value="10">За 10 хвилин</option><option value="30">За 30 хвилин</option><option value="60">За годину</option><option value="1440">За день</option><option value="at">Свій день і час</option></select></label><label id="eMl" hidden>Коли нагадати<input class="input" id="eM" type="datetime-local"></label>
+<a class="link" id="gc" target="_blank" rel="noopener" hidden>Додати в Google Календар, щоб нагадав телефон</a>
+<div><h3>Етапи</h3><div id="eS"></div><div class="row"><button class="btn" type="button" id="sAdd">Додати етап</button><button class="btn" type="button" id="sAi" hidden>Claude, розбий на етапи</button></div></div>
+<div class="row"><button class="btn btn-primary" id="eOk">Готово</button><button class="btn" type="button" id="eC2" hidden>Обговорити з Claude</button><span class="sp"></span><button class="btn del" type="button" id="eX">Видалити</button></div>
+</form></dialog>
+<dialog id="pd" aria-label="Проєкти"><form id="pf" class="pan" method="dialog"><h2>Робочі проєкти</h2><div id="pL"></div>
+<div class="es"><input class="input" id="pN" autocomplete="off" maxlength="60" aria-label="Назва нового проєкту" placeholder="Назва нового проєкту"><button class="btn" type="button" id="pA">Додати</button></div>
+<div class="row"><button class="btn btn-primary" id="pOk">Готово</button></div></form></dialog>
+<dialog id="rd" aria-label="Нагадування"><form id="rf" method="dialog"><h2 id="rT"></h2><p id="rS"></p><div class="chips" id="rQ"></div>
+<label>Свій день і час<input class="input" id="rM" type="datetime-local"></label>
+<a class="link" id="rG" target="_blank" rel="noopener">Додати в Google Календар, щоб нагадав телефон</a><p id="rH"></p>
+<div class="row"><button class="btn btn-primary" id="rOk">Поставити</button><span class="sp"></span><button class="btn del" type="button" id="rX">Прибрати нагадування</button></div></form></dialog>
+<dialog id="cd" aria-label="Тло"><form id="cf" method="dialog"><h2 id="cT"></h2><div><h3>Підходить за темою</h3><div class="gal" id="cS"></div></div>
+<div id="cU"><h3>Ваші фото</h3><div class="gal" id="cM"></div><p class="hint" id="cH" style="padding:0 0 8px"></p><button class="btn btn-primary" type="button" id="cB">Завантажити своє фото</button><input type="file" id="cF" accept="image/*" hidden></div>
+<div><h3>Інші варіанти</h3><div class="gal" id="cO"></div></div><div class="row"><button class="btn" type="button" id="cN">Без тла</button><span class="sp"></span><button class="btn">Закрити</button></div></form></dialog>
+<dialog id="sd" aria-label="Мої дані"><form id="sf" method="dialog"><h2>Мої дані</h2><p>Задачі зберігаються у вашому акаунті ZOYA, до якого ви входите через Google. Автоматичних резервних копій немає, тому раз на місяць завантажуйте свою.</p><p id="sN"></p>
+<button class="btn btn-primary" type="button" id="sCsv">Завантажити задачі таблицею</button><p class="hint">Відкривається в Excel, Numbers або Google Таблицях. Тут усі задачі, і старі теж.</p><button class="btn" type="button" id="sJson">Завантажити повну копію</button><p class="hint">Файл із задачами, проєктами й розмовами, без фото.</p><p id="sE" role="status"></p><button class="btn">Закрити</button></form></dialog>
+<dialog id="acd" aria-label="Мій акаунт"><form class="pan" method="dialog"><h2>Мій акаунт</h2><p id="accE"></p><p id="acN" role="status"></p><button class="btn btn-primary" type="button" id="acOut">Вийти</button><button class="btn" type="button" id="acLoad">Перенести задачі з файлу</button><input type="file" id="acFile" accept="application/json,.json" hidden><button class="btn del" type="button" id="acDel">Видалити акаунт</button><p><a href="privacy.html" target="_blank">Приватність</a></p><button class="btn">Закрити</button></form></dialog>
+<div id="toast" role="status" hidden><span></span><button hidden>Скасувати</button></div>
+<script src="config.js"></script><script src="firebase.js"></script><script src="cloud.js"></script><script src="app.js"></script></body></html>
