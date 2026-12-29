@@ -158,7 +158,7 @@ h3{margin:4px 0 6px!important;font-size:16px}#pf h2,#rf h2{font-size:20px;overfl
 @media(max-width:1080px){.cols{grid-template-columns:minmax(0,1fr)}#panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0 14px;align-items:start}}
 @media(max-width:860px){#menu{display:grid}.main{margin:0}#side{transform:translateX(-101%);visibility:hidden;transition:transform .2s,visibility .2s;width:min(290px,86vw)}#side.open{transform:none;visibility:visible}#side nav button{min-height:46px}.topbar{padding:8px 12px}.in{padding:16px 14px 100px}.stats{grid-template-columns:1fr 1fr;gap:10px}}
 @media(min-width:861px){#shade{display:none}}
-@media(max-width:560px){.cap .select{flex:1 1 40%;max-width:none;height:44px}.cap .btn{flex:1 0 auto;height:44px}.cap .sp{display:none}.tabs{display:flex}.tabs button{flex:1;padding:0 6px}.two{gap:8px}.stats .card{padding:12px}.stats b{font-size:20px}li.t{grid-template-columns:40px minmax(0,1fr) auto auto;padding-inline:2px}.ck{width:40px}.bell{width:36px}.cap .mic{flex:0 0 44px}}
+@media(max-width:560px){.cap .select{flex:1 1 40%;max-width:none;height:44px}.cap .btn{flex:1 0 auto;height:44px}.cap .sp{display:none}.tabs{display:flex}.tabs button{flex:auto;padding:0 6px}.two{gap:8px}.stats .card{padding:12px}.stats b{font-size:20px}li.t{grid-template-columns:40px minmax(0,1fr) auto auto;padding-inline:2px}.ck{width:40px}.bell{width:36px}.cap .mic{flex:0 0 44px}}
 @media(max-width:600px){dialog,#rd{margin:auto 0 0;height:auto;max-height:92%;width:100%;border-radius:16px 16px 0 0}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -183,6 +183,7 @@ h3{margin:4px 0 6px!important;font-size:16px}#pf h2,#rf h2{font-size:20px;overfl
 <textarea id="q" rows="1" aria-label="Нова задача" placeholder="Що треба зробити? Напишіть або надиктуйте все одразу"></textarea>
 <div class="row"><select class="select" id="qa" aria-label="Сфера або проєкт"></select>
 <select class="select" id="qd" aria-label="Скільки часу виділити"></select>
+<select class="select" id="qw" aria-label="Коли зробити"><option value="0">Сьогодні</option><option value="1">Завтра</option><option value="">Без терміну</option></select>
 <select class="select" id="qx" aria-label="Важливість"><option value="1">Суперважлива</option><option value="2">Важлива</option><option value="3" selected>Звичайна</option><option value="4">Неважлива</option></select><span class="sp"></span>
 <button class="btn mic" type="button" id="mic" aria-label="Диктувати" title="Диктувати"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg></button>
 <button class="btn" type="button" id="ai" hidden>Claude, розклади</button>
@@ -200,6 +201,7 @@ h3{margin:4px 0 6px!important;font-size:16px}#pf h2,#rf h2{font-size:20px;overfl
 <div><h3>Важливість</h3><div class="chips" id="eV" role="group" aria-label="Важливість"></div><p class="hint" id="eVh" style="padding:6px 0 0;margin:0"></p></div>
 <label>Складність<select class="select" id="eW"><option value="">Звичайна</option><option value="hard">Важка, на ранок</option><option value="easy">Легка, на потім</option></select></label>
 <label>Кому передзвонити<input class="input" id="eC" autocomplete="off" maxlength="120" placeholder="Ім’я, якщо це дзвінок"></label>
+<div><h3>Коли зробити</h3><div class="chips" id="eK" role="group" aria-label="Коли зробити"></div><p class="hint" id="eKh" style="padding:6px 0 0;margin:0" hidden>Задача чекатиме у вкладці «Без терміну», доки ви не виберете день.</p></div>
 <div class="two"><label>Термін виконання<input class="input" id="eU" type="date"></label><label>Сфера або проєкт<select class="select" id="eA"></select></label>
 <label class="mv">Повтор<select class="select" id="eR"><option value="">Не повторювати</option><option value="day">Щодня</option><option value="wd">У будні</option><option value="week">Щотижня</option><option value="month">Щомісяця</option></select></label>
 <label>У списку з дня<input class="input" id="eD" type="date"></label><label>Почати о<input class="input" id="eH" type="time"></label></div>
