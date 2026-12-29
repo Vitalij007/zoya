@@ -314,8 +314,8 @@ function edit(id,from){const t=T.get(id);if(!t)return;cur=id;draft=from||{lv:lvl
  $('eT').value=v.title;$('eA').value=$('eA').dataset.v=key(v);$('eV').value=lvl(v);$('eU').value=draft.u0;$('eH').value=v.time;$('eN').value=v.remindAt?'at':v.remind??'';$('eM').value=v.remindAt||'';$('eMl').hidden=!v.remindAt;$('eO').value=v.note;$('eC').value=v.call||'';
  $('sAi').hidden=!sample;$('eC2').hidden=false;steps();durs();cal();whens();if(!$('dlg').open)$('dlg').showModal()}
 // Коли зробити: порожнє поле дати в Safari виглядає заповненим, тож стан показуємо кнопками
-function whens(){const d=$('eU').value,h=$('eH').value,n=today(),k=!d&&!h?'':d===n||!d?'0':d===plus(n,1)?'1':'x';$('eK').innerHTML=[['0','Сьогодні'],['1','Завтра'],['','Без терміну']].map(([v,l])=>`<button type="button" data-w="${v}" class="${v===k?'on':''}" aria-pressed="${v===k}">${l}</button>`).join('');$('eKh').hidden=k!==''}
-$('eK').onclick=e=>{const w=e.target.closest('[data-w]')?.dataset.w;if(w==null)return;if(w)$('eU').value=plus(today(),+w);else{$('eU').value=$('eH').value='';if($('eN').value!=='at')$('eN').value=''}whens();cal();$('eK').querySelector(`[data-w="${w}"]`).focus()};
+function whens(){const d=$('eU').value,h=$('eH').value,n=today(),k=draft.pick?'x':!d&&!h?'':d===n||!d?'0':d===plus(n,1)?'1':'x',c=T.get(cur)?.created;$('eK').innerHTML=[['0','Сьогодні'],['1','Завтра'],['x','Інший день'],['','Без терміну']].map(([v,l])=>`<button type="button" data-w="${v}" class="${v===k?'on':''}" aria-pressed="${v===k}">${l}</button>`).join('');$('eDT').hidden=k==='';$('eKh').hidden=k!==''||!(c>864e5);if(c>864e5)$('eKh').textContent='Поставлено '+say(iso(new Date(c)),{day:'numeric',month:'long',year:'numeric'})}
+$('eK').onclick=e=>{const w=e.target.closest('[data-w]')?.dataset.w;if(w==null)return;draft.pick=w==='x';if(w==='x'){if(!$('eU').value||$('eU').value<=plus(today(),1))$('eU').value=plus(today(),2)}else if(w)$('eU').value=plus(today(),+w);else{$('eU').value=$('eH').value='';if($('eN').value!=='at')$('eN').value=''}whens();cal();(w==='x'?$('eU'):$('eK').querySelector(`[data-w="${w}"]`)).focus()};
 $('ed').addEventListener('change',e=>{if(['eU','eH'].includes(e.target.id))whens()});
 function durs(){$('eL').innerHTML=DUR.map(d=>`<button type="button" data-l="${d}" class="${draft.dur===d?'on':''}" aria-pressed="${draft.dur===d}">${cap(dl(d))}</button>`).join('');const all=draft.dur==='day';$('eH').disabled=all;if(all){$('eH').value='';if($('eN').value!=='at')$('eN').value=''}}
 $('eL').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;const d=b.dataset.l==='day'?'day':+b.dataset.l;draft.dur=draft.dur===d?0:d;durs();cal();$('eL').querySelector(`[data-l="${d}"]`).focus()};
@@ -333,7 +333,7 @@ $('sAi').onclick=async()=>{const b=$('sAi'),id=cur,f=form();if(!f.title)return;b
 function cal(){const f=form(),a=$('gc'),s=f.date&&f.time?at(f.date,f.time):f.remindAt?new Date(f.remindAt):null;a.hidden=!s||!f.title;if(!a.hidden)a.href=gcal(f.title,s,f.dur)}
 $('ed').addEventListener('input',cal);
 const soon=()=>{const d=new Date;d.setHours(d.getHours()+1,0,0,0);return loc(d)};
-$('eN').onchange=()=>{const v=$('eN').value;if(v&&v!=='at'&&!$('eH').value){if(draft.dur==='day'){$('eN').value='at';toast('Для задачі на цілий день виберіть час нагадування.')}else{toast('Вкажіть час, щоб нагадування спрацювало.');$('eH').focus()}}
+$('eN').onchange=()=>{const v=$('eN').value;if(v&&v!=='at'&&!$('eH').value){if(draft.dur==='day'||$('eDT').hidden){$('eN').value='at';toast(draft.dur==='day'?'Для задачі на цілий день виберіть час нагадування.':'У задачі без терміну виберіть день і час нагадування.')}else{toast('Вкажіть час, щоб нагадування спрацювало.');$('eH').focus()}}
  const c=$('eN').value==='at';$('eMl').hidden=!c;if(c&&!$('eM').value)$('eM').value=soon();if(v)askNotify();cal()};
 // Дзвіночок біля задачі
 let rId=null;
