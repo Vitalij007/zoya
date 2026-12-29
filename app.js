@@ -110,7 +110,7 @@ function row([id,t]){const n=t.steps.filter(s=>s.d).length,now=today(),m=[`<span
  if(!t.done&&t.date&&t.date<now)add('ще з '+nice(t.date));if(isLater(t)&&view!=='cal')add('з’явиться '+nice(t.date));if(view==='cal'&&!t.done&&t.due===calD&&t.date!==calD)add('зробити до цього дня');
  if(t.done)add('зроблено о '+new Date(t.doneAt).toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'}));
  if(t.steps.length)add(n+' з '+t.steps.length+' етапів');if(t.repeat)add(REP[t.repeat]);const ra=t.done?null:remAt(t);
- return`<li class="t ${t.area} ${t.done?'done':''} ${fresh.has(id)?'new':''}" data-id="${esc(id)}"><button class="ck" role="checkbox" aria-checked="${!!t.done}" aria-label="Зроблено: ${esc(t.title)}">${box(t.done)}</button><button class="body"><b class="${t.hi?'hi':''}">${esc(t.title)}</b>${t.note&&!t.done?`<span class="nt">${esc(t.note)}</span>`:''}<small>${m.join('')}</small></button><span class="tm">${esc(t.time)}${t.dur?`<small>${dl(t.dur)}</small>`:''}</span>${t.done?'<span></span>':`<button class="bell ${ra?'set':''}" data-act="bell" aria-label="${ra?'Змінити нагадування':'Нагадати'}: ${esc(t.title)}">${ic('bell')}</button>`}${t.steps.length&&!t.done?`<ul class="steps">${t.steps.map((s,i)=>`<li><button class="ck s" role="checkbox" data-s="${i}" aria-checked="${!!s.d}" aria-label="${esc(s.t)}">${box(s.d)}</button><span class="${s.d?'sd':''}">${esc(s.t)}</span></li>`).join('')}</ul>`:''}</li>`}
+ return`<li class="t ${t.area} ${t.done?'done':''} ${fresh.has(id)?'new':''}" data-id="${esc(id)}"><button class="ck" role="checkbox" aria-checked="${!!t.done}" aria-label="Зроблено: ${esc(t.title)}">${box(t.done)}</button><button class="body"><b class="${t.hi?'hi':''}">${esc(t.title)}</b>${t.note&&!t.done?`<span class="nt">${esc(t.note)}</span>`:''}<small>${m.join('')}</small></button><span class="tm">${esc(t.time)}${t.dur?`<small>${dl(t.dur)}</small>`:''}</span><span class="acts">${t.done?'':`<button class="bell ${ra?'set':''}" data-act="bell" aria-label="${ra?'Змінити нагадування':'Нагадати'}: ${esc(t.title)}">${ic('bell')}</button>`}<button class="bell rm" data-act="del" title="Видалити" aria-label="Видалити: ${esc(t.title)}">${ic('del')}</button></span>${t.steps.length&&!t.done?`<ul class="steps">${t.steps.map((s,i)=>`<li><button class="ck s" role="checkbox" data-s="${i}" aria-checked="${!!s.d}" aria-label="${esc(s.t)}">${box(s.d)}</button><span class="${s.d?'sd':''}">${esc(s.t)}</span></li>`).join('')}</ul>`:''}</li>`}
 const sec=(h,a,o={})=>a.length?`<section class="card ${o.c||''}"><h2><span>${esc(h)}</span>${o.b||''}</h2>${o.s?`<p class="hint">${esc(o.s)}</p>`:''}<ul>${a.map(row).join('')}</ul></section>`:'';
 const empty=(b,s)=>`<p class="card empty"><b>${b}</b>${s}</p>`;
 const HUE=['light-dark(#7c4fe0,#a98bff)','light-dark(#d98200,#ffb84d)','light-dark(#0c8f86,#45cfc4)','light-dark(#c43fb0,#f08be0)','light-dark(#5b8a12,#a5d357)'];
@@ -121,12 +121,12 @@ function render(){
  const every=[...T],now=today(),nowN=f=>every.filter(([,t])=>isNow(t)&&inF(t,f)).length;
  const all=every.filter(([,t])=>inF(t)),td=all.filter(([,t])=>isNow(t)),dn=all.filter(([,t])=>t.done&&doneDay(t)===now),main=a=>a.filter(([,t])=>!t.extra),mt=main(td),md=main(dn),any=mt.length+md.length>0,xd=any?dn.length-md.length:0,dc=any?md.length:dn.length,n=any?mt.length+md.length:td.length+dn.length;
  const left=(any?mt:td).reduce((a,[,t])=>a+(+t.dur||0),0),calls=td.filter(([,t])=>t.call).length,days=(any?mt:td).filter(([,t])=>t.dur==='day').length;
- document.body.dataset.view=view;$('q').placeholder=view==='cal'?`Що треба зробити ${nice(calAdd()).replace(/ \d{4} р\.$/,'')}?`:qPh;document.body.dataset.scope=page==='chat'?'chat':flt?'one':'all';document.body.dataset.solo=!!flt&&flt!=='work';$('h').innerHTML=(flt?`<i class="dot" style="--c:${tint(flt)}"></i>`:'')+esc(fName(flt));
+ document.body.dataset.view=view;$('q').placeholder=view==='cal'?`Що треба зробити ${nice(calAdd()).replace(/ \d{4} р\.$/,'')}?`:qPh;document.body.dataset.scope=page?page:flt?'one':'all';document.body.dataset.solo=!!flt&&flt!=='work';$('h').innerHTML=(flt?`<i class="dot" style="--c:${tint(flt)}"></i>`:'')+esc(fName(flt));
  $('sum').textContent=!flt?cap(say(now,{weekday:'long',day:'numeric',month:'long'})):!ready?'':n?`${dc} з ${n} зроблено`+(xd?`, неважливих: ${xd}`:'')+(left?`, залишилось ${dl(left)}`:''):'Сьогодні вільно';
  {const c=flt&&coverOf(flt);$('top').classList.toggle('cv',!!c);$('top').style.backgroundImage=cUrl(c);$('cvB').hidden=!flt||!ready}
  $('pp').hidden=!flt||!n;$('pp').value=n?Math.round(dc/n*100):0;$('pp').style.setProperty('--c',tint(flt));$('stats').hidden=$('panels').hidden=!!flt||view==='cal';$('rank').hidden=!sample||!all.some(([,t])=>!t.done&&!isLater(t))||view==='done'||view==='cal';$('plan').hidden=!!flt||!sample||!td.length||view!=='day';
- const nb=(f,i,l,c='')=>`<button data-f="${esc(f)}" class="${flt===f&&page!=='chat'?'on':''} ${c}" aria-pressed="${flt===f&&page!=='chat'}">${i}<span>${esc(l)}</span><small>${ready&&nowN(f)||''}</small></button>`,dot=f=>`<i class="dot" style="--c:${tint(f)}"></i>`;
- $('nav').innerHTML=nb('',ic('grid'),'Усі задачі')+`<button data-f="chat" class="${page==='chat'?'on':''}" aria-pressed="${page==='chat'}">${ic('chat')}<span>Чат з Claude</span></button>`+nb('life',ic('user'),'Особисте')+nb('work',ic('work'),'Робота')+'<h2>Робочі проєкти</h2><div class="sub">'+P.map(p=>nb('p:'+p.id,dot('p:'+p.id),p.name)).join('')+`</div><button data-f="new">${ic('plus')}<span>Новий проєкт</span></button><div class="ft"><button data-f="edit">${ic('pen')}<span>Змінити проєкти</span></button><button data-f="data">${ic('save')}<span>Мої дані</span></button></div>`;
+ const nb=(f,i,l,c='')=>`<button data-f="${esc(f)}" class="${flt===f&&!page?'on':''} ${c}" aria-pressed="${flt===f&&!page}">${i}<span>${esc(l)}</span><small>${ready&&nowN(f)||''}</small></button>`,dot=f=>`<i class="dot" style="--c:${tint(f)}"></i>`;
+ $('nav').innerHTML=nb('',ic('grid'),'Усі задачі')+`<button data-f="chat" class="${page==='chat'?'on':''}" aria-pressed="${page==='chat'}">${ic('chat')}<span>Чат з Claude</span></button><button data-f="stat" class="${page==='stat'?'on':''}" aria-pressed="${page==='stat'}">${ic('stat')}<span>Статистика</span></button>`+nb('life',ic('user'),'Особисте')+nb('work',ic('work'),'Робота')+'<h2>Робочі проєкти</h2><div class="sub">'+P.map(p=>nb('p:'+p.id,dot('p:'+p.id),p.name)).join('')+`</div><button data-f="new">${ic('plus')}<span>Новий проєкт</span></button><div class="ft"><button data-f="edit">${ic('pen')}<span>Змінити проєкти</span></button><button data-f="data">${ic('save')}<span>Мої дані</span></button></div>`;
  const st=(i,l,b,p,x='')=>`<div class="card"><h2>${ic(i)}${l}</h2><b>${b}</b>${x}<p>${p}</p></div>`;
  $('stats').innerHTML=!ready?'':st('list','На сьогодні',td.length,td.length?`суперважливих: ${td.filter(([,t])=>lvl(t)===1).length}, важливих: ${td.filter(([,t])=>lvl(t)===2).length}`:'усе зроблено або ще порожньо')
   +st('ok','Зроблено',n?`${dc} з ${n}`:'0',xd?`і неважливих: ${xd}`:any?'без неважливих':'за сьогодні',`<progress class="progress" max="100" value="${n?Math.round(dc/n*100):0}" aria-label="Зроблено сьогодні"></progress>`)
@@ -134,7 +134,7 @@ function render(){
   +st('clock','Залишилось часу',left?dl(left):days?'Цілий день':'0 хв',days&&left?'і задачі на цілий день':'за тривалістю задач');
  const cnt={day:td.length,box:all.filter(([,t])=>isBox(t)).length,done:0};
  $('tabs').innerHTML=[['day','Сьогодні'],['cal','Календар'],['box','Без дати'],['done','Зроблено']].map(([k,l])=>`<button data-v="${k}" class="${view===k?'on':''}" aria-pressed="${view===k}">${l}${cnt[k]?' '+cnt[k]:''}</button>`).join('');
- panels(every,all,now);
+ panels(every,all,now);if(page==='stat')stats(now);
  $('qa').hidden=!!flt; // На сторінці сфери чи проєкту місце вже відоме
  $('smp').hidden=!every.some(([,t])=>t.sample);
  desk?.app?.dock?.setBadge?.(String(nowN('')||'')).catch(()=>{});
@@ -173,28 +173,44 @@ function calendar(L,D,now){const first=calM+'-01',s0=plus(first,-((at(first).get
 function board(L,every,now){const rank=t=>lvl(t);
  return'<div class="board">'+['life',...P.map(p=>'p:'+p.id),'work'].map(f=>{const o=L.filter(([,t])=>isNow(t)&&key(t)===f).sort((a,b)=>rank(a[1])-rank(b[1])),d=every.filter(([,t])=>key(t)===f&&t.done&&doneDay(t)===now).length,n=o.length+d,name=f==='work'?'Робота без проєкту':fName(f);if(f==='work'&&!n)return'';
   const cv=coverOf(f);return`<section class="card" style="--c:${tint(f)}"><div class="${cv?'cv':'nocv'}" style="background-image:${cUrl(cv)}"><button class="gh" data-f="${esc(f)}"><i class="dot"></i><span>${esc(name)}</span><small>${n?`${d} з ${n}`:''}</small></button><button class="cb" data-cv="${esc(f)}" aria-label="Змінити тло: ${esc(name)}">${ic('img')}</button></div>${n?`<progress class="progress" max="${n}" value="${d}" aria-label="Зроблено"></progress>`:''}${o.length?`<ul>${o.map(row).join('')}</ul>`:`<p class="free">${d?'На сьогодні все зроблено':'Сьогодні вільно'}</p>`}<button class="plus" data-new="${esc(f)}" aria-label="Додати задачу: ${esc(name)}">${ic('plus')}Додати задачу</button></section>`}).join('')+'</div>'}
-// Права колонка: найближчі нагадування, тиждень
+// Статистика: виконане за період, невиконане зараз, по днях і проєктах
+let per=7;
+function stats(now){if(!ready){$('stat').innerHTML='<h1>Статистика</h1>';return}
+ const a=[...T],D=[...a.filter(([,t])=>t.done),...(AR?[...AR].filter(([id])=>!T.has(id)):[])],from=per?plus(now,1-per):'',din=D.filter(([,t])=>doneDay(t)>=from),op=a.filter(([,t])=>!t.done),late=op.filter(([,t])=>t.due&&t.due<now||t.date&&t.date<now),td=op.filter(([,t])=>isNow(t)),
+  st=(i,l,b,p)=>`<div class="card"><h2>${ic(i)}${l}</h2><b>${b}</b><p>${p}</p></div>`,cnt={};for(const[,t]of din){const k=per?doneDay(t):doneDay(t).slice(0,7);cnt[k]=(cnt[k]||0)+1}
+ const bars=per?[...Array(per)].map((_,i)=>plus(now,i-per+1)):[...Array(12)].map((_,i)=>{const x=at(now.slice(0,7)+'-01');x.setMonth(x.getMonth()+i-11);return iso(x).slice(0,7)}),mx=Math.max(1,...bars.map(k=>cnt[k]||0)),cur_=per?now:now.slice(0,7),
+  lab=(k,i)=>per===7?say(k,{weekday:'short'}):per?(per-1-i)%7?'':+k.slice(8)+'.'+k.slice(5,7):say(k+'-01',{month:'short'}).replace('.',''),name={7:'за 7 днів',30:'за 30 днів',0:'за весь час'}[per];
+ const f=document.activeElement?.closest?.('#stat [data-per]')?.dataset.per;
+ $('stat').innerHTML=`<div class="top"><h1>Статистика</h1></div><div class="tabs">${[[7,'7 днів'],[30,'30 днів'],[0,'Весь час']].map(([k,l])=>`<button data-per="${k}" class="${per===k?'on':''}" aria-pressed="${per===k}">${l}</button>`).join('')}</div>
+ <div class="stats">${st('ok','Виконано',din.length,name)}${st('list','Не виконано',op.length,'усі відкриті задачі')}${st('clock','Прострочено',late.length,late.length?'їхній день уже минув':'нічого не прострочено')}${st('grid','На сьогодні',td.length,td.length?'залишилось зробити':'усе зроблено')}</div>
+ <section class="card"><h2>${per?'Виконано по днях':'Виконано по місяцях'}</h2><div class="wk ${per===30?'many':''}" style="grid-template-columns:repeat(${bars.length},minmax(0,1fr))">${bars.map((k,i)=>`<div class="${k===cur_?'now':''}" title="${per?say(k,{day:'numeric',month:'long'}):say(k+'-01',{month:'long',year:'numeric'})}: ${cnt[k]||0}">${cnt[k]||''}<i style="height:${(cnt[k]||0)/mx*90}px"></i><span style="white-space:nowrap;height:1.4em">${lab(k,i)}</span></div>`).join('')}</div></section>
+ <section class="card"><h2>По проєктах</h2>${['life','work',...P.map(p=>'p:'+p.id)].map(k=>{const own=([,t])=>key(t)===k,d=din.filter(own).length,o=op.filter(own).length;return k==='work'&&!d&&!o?'':`<button class="pr" data-f="${esc(k)}" style="--c:${tint(k)}"><span><i class="dot"></i>${esc(k==='work'?'Робота без проєкту':fName(k))}</span><small>виконано ${d}</small><small>не виконано ${o}</small><progress class="progress" max="${d+o||1}" value="${d}" aria-label="Виконано ${d} з ${d+o}"></progress></button>`}).join('')}</section>`;
+ if(f!=null)$('stat').querySelector(`[data-per="${f}"]`)?.focus()}
+$('stat').onclick=e=>{const p=e.target.closest('[data-per]'),f=e.target.closest('[data-f]');if(p){per=+p.dataset.per;render()}else if(f)scope(f.dataset.f)};
+// Під списком: найближчі нагадування
 function panels(every,all,now){if(!ready)return;let h='';
  const rm=all.filter(([,t])=>!t.done&&!isLater(t)&&remAt(t)>Date.now()).sort((a,b)=>remAt(a[1])-remAt(b[1])).slice(0,5);
- h+='<section class="card rl"><h2>Найближчі нагадування</h2>'+(rm.length?rm.map(([id,t])=>`<button data-r="${esc(id)}"><b>${cap(remSay(remAt(t)))}</b><span>${esc(t.title)}</span></button>`).join(''):'<p class="hint">Натисніть дзвіночок біля задачі, щоб поставити нагадування.</p>')+'</section>';
- const w=[...Array(7)].map((_,i)=>{const d=plus(now,i-6);return[d,all.filter(([,t])=>t.done&&doneDay(t)===d).length]}),mx=Math.max(1,...w.map(x=>x[1]));
- h+=`<section class="card"><h2>Зроблено за 7 днів</h2><div class="wk">${w.map(([d,c])=>`<div class="${d===now?'now':''}">${c||''}<i style="height:${c/mx*90}px"></i>${say(d,{weekday:'short'})}</div>`).join('')}</div></section>`;
+ if(rm.length)h='<section class="card rl"><h2>Найближчі нагадування</h2><div class="rls">'+rm.map(([id,t])=>`<button data-r="${esc(id)}"><b>${cap(remSay(remAt(t)))}</b><span>${esc(t.title)}</span></button>`).join('')+'</div></section>';
  $('panels').innerHTML=h}
 $('panels').onclick=e=>{const r=e.target.closest('[data-r]');if(r)bell(r.dataset.r)};
 // Бічна панель
 function side(on){$('side').classList.toggle('open',on);$('shade').hidden=!on;$('menu').setAttribute('aria-expanded',on);if(on)$('nav').querySelector('.on')?.focus()}
 $('menu').onclick=()=>side(!$('side').classList.contains('open'));$('shade').onclick=()=>side(false);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('side').classList.contains('open')){side(false);$('menu').focus()}});
-function scope(f){if(f==='chat')return openChat();page='';flt=f;if(f)$('qa').value=$('qa').dataset.v=f;side(false);render();scrollTo(0,0)}
+function scope(f){if(f==='chat')return openChat();page=f==='stat'?f:'';flt=page?'':f;if(page&&!AR)loadArc().then(render).catch(oldErr);if(page)f='';if(f)$('qa').value=$('qa').dataset.v=f;side(false);render();scrollTo(0,0)}
 const themed=t=>{if(t)document.documentElement.dataset.th=t};themed(mem('th'));
 $('th').onclick=()=>{const t=getComputedStyle(document.documentElement).colorScheme,d=t==='dark'||t!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches;themed(d?'light':'dark');mem('th',d?'light':'dark')};
 $('tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(b){if(b.dataset.v==='cal'&&view!=='cal')calGo(today());view=b.dataset.v;render()}};
-$('find').oninput=()=>{if($('find').value.trim().length>1&&!AR&&ready)loadArc().then(render).catch(oldErr);if(page==='chat'){page='';flt=''}render()};
+$('find').oninput=()=>{if($('find').value.trim().length>1&&!AR&&ready)loadArc().then(render).catch(oldErr);if(page){page='';flt=''}render()};
 $('nav').onclick=e=>{const f=e.target.closest('[data-f]')?.dataset.f;if(f==null)return;if(f==='data'){side(false);return myData()}if(f==='edit'||f==='new'){side(false);return projects()}scope(f);$('nav').querySelector('.on')?.focus()};
 $('smpX').onclick=()=>{const prev=[...T].filter(([,t])=>t.sample);prev.forEach(([id])=>save(id,null));toast('Приклади прибрано',()=>restore(prev))};
 function plan(){ask(`Сплануй мій день ${today()}. Задачам на сьогодні без часу постав реалістичний час (суперважливі й важливі раніше, з перервами, не в минулому, не накладаючи на вже призначений час, з урахуванням тривалості dur). Задачам, що лишилися з минулих днів, постав сьогоднішню дату. Порядок дня: спершу суперважливі (lv 1), далі важливі (lv 2, важкі load "hard" раніше), потім звичайні (lv 3), дзвінки (call) одним блоком, легкі (load "easy") разом у другій половині дня, неважливі (lv 4) наприкінці. Якщо зараз уже не ранок, плануй лише решту дня. Якщо load порожній і складність очевидна, познач її. Якщо все явно не вміщається в день, скажи в reply, що краще відкласти. Задачі на цілий день лиши без часу. Уже призначений час не змінюй. Нових задач не створюй.`);}
 $('plan').onclick=plan;
 $('rank').onclick=()=>ask(`Розстав важливість (lv) усім наявним відкритим задачам${flt?` лише зі сторінки «${fName(flt)}»`:''}. Для кожної спитай себе: що станеться, якщо її не зробити сьогодні? Зважай на термін due, гроші, клієнтів і нотатки. На сьогодні разом по всіх сферах має бути не більше трьох суперважливих (lv 1). Не роби важливим усе підряд. Змінюй лише lv і лише там, де він має бути іншим; назви, дати, час та інші поля не чіпай, нових задач не створюй, нічого не закривай. У reply одним-двома реченнями назви суперважливі задачі й чому.`);
+// Видалення з поверненням. Стара виконана задача лежить в архіві, тож прибираємо її звідти
+function remove(id){if(!guard())return;const t=T.get(id)||AR?.get(id);if(!t)return;
+ if(T.has(id))save(id,null);else{const doc=AW.get(id);AR.delete(id);AW.delete(id);render();arc.doc(doc).update({t:{[id]:null}}).catch(e=>{AR.set(id,t);AW.set(id,doc);render();oops(e)})}
+ toast('Задачу видалено',()=>restore([[id,t]]))}
 const going=new Set,calm=matchMedia('(prefers-reduced-motion:reduce)');
 $('list').onclick=e=>{
  const c=e.target.closest('[data-d],[data-m],[data-ed]')?.dataset;if(c){if(c.ed)return edit(c.ed);if(c.d)calGo(c.d);else{const x=at(calM+'-01');x.setMonth(x.getMonth()+ +c.m);calM=iso(x).slice(0,7)}
@@ -204,6 +220,7 @@ $('list').onclick=e=>{
  const g=e.target.closest('[data-f]'),nw=e.target.closest('[data-new]');const cb=e.target.closest('[data-cv]');if(cb)return covers(cb.dataset.cv);if(g)return scope(g.dataset.f);
  if(nw){const v=nw.dataset.new;$('qa').value=$('qa').dataset.v=v;scrollTo({top:0,behavior:calm.matches?'auto':'smooth'});return $('q').focus({preventScroll:true})}
  if(a==='plan')return plan();
+ if(a==='del')return remove(e.target.closest('li.t').dataset.id);
  if(a==='bell')return bell(e.target.closest('li.t').dataset.id);
  if(a==='rec'){const t=T.get(e.target.closest('li.t').dataset.id);if(!t)return;if(dict?.active())return dict.stop();$('q').value=`Розмова з клієнтом (${t.call}): `;$('q').focus();scrollTo({top:0,behavior:calm.matches?'auto':'smooth'});if(dict&&!$('mic').hidden)micOn();else toast('Допишіть, про що говорили й коли передзвонити, і натисніть «Claude, розклади».');return}
  const li=e.target.closest('li.t');if(!li)return;const id=li.dataset.id,t=T.get(id),ck=e.target.closest('.ck');if(!t){if(AR?.has(id))revive(id,!!ck);return}
@@ -260,12 +277,12 @@ $('hideAi').onclick=()=>{$('said').hidden=true;fresh.clear();render()};
 let base='',lang='uk',dq=$('q');
 function micOn(el=$('q')){dq=el;base=dq.value;dict.start(lang?{language:lang}:undefined).catch(e=>micErr(e.code))}
 function micErr(c){
- if(c==='unavailable'&&dict!==brD&&brD){dict=brD;micSetup();toast('Натисніть «Диктувати» ще раз.')}
+ if(c==='unavailable'&&dict!==brD&&brD){dict=brD;micSetup();toast('Натисніть мікрофон ще раз.')}
  else if(c==='unavailable'&&lang){lang='';toast('Українська для диктування тут недоступна. Натисніть ще раз, щоб диктувати мовою браузера.')}
  else if(c==='service')keyMic(dq,'Увімкніть «Диктування» в параметрах пристрою, розділ «Клавіатура», і натисніть ще раз.')
  else if(c==='not_granted')keyMic(dq,'Немає доступу до мікрофона. Дозвольте його цій сторінці й натисніть ще раз.')
  else if(c==='unavailable'){dict=null;keyMic(dq)}
- else if(c==='silent')toast('Нічого не почув. Натисніть «Диктувати» ще раз.')
+ else if(c==='silent')toast('Нічого не почув. Натисніть мікрофон ще раз.')
  else if(c!=='stopped')toast('Не вдалося почати запис. Спробуйте ще раз.')}
 // Немає розпізнавання в браузері (Firefox): ставимо курсор у поле й підказуємо системне диктування
 function keyMic(el,m){el.focus();toast(m||(/iPhone|iPad|Android/i.test(navigator.userAgent)||navigator.maxTouchPoints>1?'Натисніть мікрофон на клавіатурі й говоріть.':/Mac/.test(navigator.userAgent)?'Тут диктує сам Mac: натисніть клавішу з мікрофоном (F5) або меню «Редагування», «Почати диктування».':'Тут диктує сам комп’ютер. У Windows натисніть Win + H.'))}
@@ -273,7 +290,7 @@ for(const[b,f]of[['mic','q'],['cmic','cq']])$(b).onclick=()=>!dict?keyMic($(f)):
 function micSetup(){
  dict.onPartial(({text})=>{dq.value=(base+(text&&base&&!/\s$/.test(base)&&!/^\s/.test(text)?' ':'')+text).trimStart()});
  dict.onFinal(({text})=>{base=(base+(text&&base&&!/\s$/.test(base)&&!/^\s/.test(text)?' ':'')+text).trimStart();dq.value=base});
- dict.onState(({state})=>{for(const b of[$('mic'),$('cmic')]){b.textContent=state==='idle'?'Диктувати':state==='starting'?'Вмикаю…':'Зупинити';b.classList.toggle('on',state==='listening')}})}
+ dict.onState(({state})=>{for(const b of[$('mic'),$('cmic')]){const on=state!=='idle';b.innerHTML=ic(on?'stop':'mic');b.title=on?'Зупинити':'Диктувати';b.setAttribute('aria-label',b.title);b.classList.toggle('wait',state==='starting');b.classList.toggle('on',state==='listening')}})}
 // Розпізнавання самого браузера (Safari, Chrome). Увесь текст запису збираємо щоразу заново, бо Safari надсилає фрази повторно
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition,brD=SR?(()=>{let r=null,h={};const st=state=>h.s?.({state});
  return{active:()=>!!r,stop(){r?.stop()},onPartial:f=>h.p=f,onFinal:f=>h.f=f,onState:f=>h.s=f,
@@ -434,7 +451,7 @@ render();
 const use=n=>Promise.resolve(window.claude?.use?.(n)??null).catch(()=>null);
 const fail=m=>{if(!ready)$('list').innerHTML=empty('Задачі недоступні',m)};
 let hotD=null;
-function hotBack(){if(!hotD||!ready)return;const d=hotD;hotD=null;if(d.q&&!$('q').value)$('q').value=d.q;if(['day','cal','box','done'].includes(d.view))view=d.view;if(okD(d.calD||''))calGo(d.calD);if(okKey(d.flt))flt=d.flt;if(d.cq&&!$('cq').value)$('cq').value=d.cq;render();if(d.page==='chat'){conv=d.conv||'';openChat()}if(d.cur&&T.has(d.cur))edit(d.cur,d.f)}
+function hotBack(){if(!hotD||!ready)return;const d=hotD;hotD=null;if(d.q&&!$('q').value)$('q').value=d.q;if(['day','cal','box','done'].includes(d.view))view=d.view;if(okD(d.calD||''))calGo(d.calD);if(okKey(d.flt))flt=d.flt;if(d.cq&&!$('cq').value)$('cq').value=d.cq;render();if(d.page==='stat')scope('stat');if(d.page==='chat'){conv=d.conv||'';openChat()}if(d.cur&&T.has(d.cur))edit(d.cur,d.f)}
 window.claude?.hot?.snapshot?.(()=>({q:$('q').value,view,calD,flt,cur,f:cur?form():null,page,conv,cq:$('cq').value}));
 window.claude?.hot?.ready?.(d=>{hotD=d||null;hotBack()});
 use('sample').then(async s=>{sample=s;$('ai').hidden=!s;render();if(page==='chat')drawChat();lim=await s?.limits().catch(()=>null);$('web').hidden=!lim?.webSearch});
