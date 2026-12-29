@@ -245,11 +245,12 @@ $('hideAi').onclick=()=>{$('said').hidden=true;fresh.clear();render()};
 let base='',lang='uk',dq=$('q');
 function micOn(el=$('q')){dq=el;base=dq.value;dict.start(lang?{language:lang}:undefined).catch(e=>{
  if(e.code==='unavailable'&&lang){lang='';toast('Українська для диктування тут недоступна. Натисніть ще раз, щоб диктувати мовою браузера.')}
- else if(e.code==='unavailable'||e.code==='not_granted'){$('mic').hidden=$('cmic').hidden=true;toast('Мікрофон недоступний. Скористайтеся диктуванням на клавіатурі.')}
+ else if(e.code==='unavailable'||e.code==='not_granted'){dict=null;keyMic(el)}
  else if(e.code!=='stopped')toast('Не вдалося почати запис. Спробуйте ще раз.')})}
-$('mic').onclick=()=>dict.active()?dict.stop():micOn();
-$('cmic').onclick=()=>dict.active()?dict.stop():micOn($('cq'));
-function micSetup(){$('mic').hidden=$('cmic').hidden=false;
+// Немає розпізнавання в браузері (Safari, Firefox): ставимо курсор у поле й підказуємо системне диктування
+function keyMic(el){el.focus();toast(/iPhone|iPad|Android/i.test(navigator.userAgent)||navigator.maxTouchPoints>1?'Натисніть мікрофон на клавіатурі й говоріть.':/Mac/.test(navigator.userAgent)?'Тут диктує сам Mac: натисніть клавішу з мікрофоном (F5) або меню «Редагування», «Почати диктування».':'Тут диктує сам комп’ютер. У Windows натисніть Win + H.')}
+for(const[b,f]of[['mic','q'],['cmic','cq']])$(b).onclick=()=>!dict?keyMic($(f)):dict.active()?dict.stop():micOn($(f));
+function micSetup(){
  dict.onPartial(({text})=>{dq.value=(base+(text&&base&&!/\s$/.test(base)&&!/^\s/.test(text)?' ':'')+text).trimStart()});
  dict.onFinal(({text})=>{base=(base+text).trimStart();dq.value=base});
  dict.onState(({state})=>{for(const b of[$('mic'),$('cmic')]){b.textContent=state==='idle'?'Диктувати':state==='starting'?'Вмикаю…':'Зупинити';b.classList.toggle('on',state==='listening')}})}
