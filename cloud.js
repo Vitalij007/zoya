@@ -40,7 +40,7 @@ const db={collection:p=>p.endsWith('/lists/chat')?none:p.endsWith('/lists/archiv
 // ── Фото для тла: зменшене фото лежить у базі людини ──
 const urls=new Map,asked=new Set;
 window.photoUrl=id=>{if(!urls.has(id)&&!asked.has(id)&&user){asked.add(id);const r=at('p',id);F.getDocFromCache(r).catch(()=>F.getDoc(r)).then(d=>{const u=d.data()?.d;if(/^data:image\/jpeg;base64,[\w+/=]+$/.test(u||'')){urls.set(id,u);dispatchEvent(new Event('photos'))}}).catch(e=>{console.error(e);setTimeout(()=>asked.delete(id),30000)})}return urls.get(id)||''};
-const assets={async upload(blob){const m=await createImageBitmap(blob);let d='';for(const[w,q]of[[1200,.78],[1000,.65],[800,.55]]){const z=Math.min(1,w/Math.max(m.width,m.height)),c=document.createElement('canvas');c.width=Math.round(m.width*z);c.height=Math.round(m.height*z);c.getContext('2d').drawImage(m,0,0,c.width,c.height);d=c.toDataURL('image/jpeg',q);if(d.length<4e5)break}
+const assets={async upload(blob){const m=await createImageBitmap(blob);let d='';for(const[w,q]of[[3200,.9],[2560,.88],[2560,.8],[2200,.8],[1920,.78],[1600,.72],[1200,.7],[1000,.6]]){const z=Math.min(1,w/Math.max(m.width,m.height)),c=document.createElement('canvas');c.width=Math.round(m.width*z);c.height=Math.round(m.height*z);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(m,0,0,c.width,c.height);d=c.toDataURL('image/jpeg',q);if(d.length<98e4)break}
   const id=crypto.randomUUID();await F.setDoc(at('p',id),{d});urls.set(id,d);return{id}},
  delete:id=>F.deleteDoc(at('p',id))};
 

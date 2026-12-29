@@ -51,8 +51,12 @@ const THEME=[['bee',/b[yu]+i?bee|байб/i],['estate',/нерухом|квар�
 const themeOf=k=>{if(k==='life'||k==='work')return k;const n=P.find(p=>'p:'+p.id===k)?.name||'';return THEME.find(([,x])=>x.test(n))?.[0]||(C[k]?.p&&BG.find(b=>b[0]===C[k].p)?.[1])||'work'};
 const FIRST={work:'work-desk'},coverOf=k=>{const c=C[k];if(c?.n)return null;if(c?.a&&/^[\w-]+$/.test(c.a))return c;if(c?.p&&BG.some(b=>b[0]===c.p))return c;const t=themeOf(k);return{p:k.startsWith('p:')&&t==='work'?'work-shapes':FIRST[t]||BG.find(b=>b[1]===t)[0]}};
 const pUrl=a=>window.photoUrl(a),cUrl=c=>!c?'':`url('${c.a?pUrl(c.a):'bg/'+c.p+'.svg'}')`;
+// Чим заповнити поля, коли фото менше за кадр: колір країв, якщо вони однотонні (логотип), інакше розмите фото
+const EDG=new Map;
+function edge(a){if(EDG.has(a))return EDG.get(a);const u=pUrl(a);if(!u)return;EDG.set(a,undefined);const m=new Image;m.onload=()=>{let v='';try{const c=document.createElement('canvas'),n=32;c.width=c.height=n;const x=c.getContext('2d');x.drawImage(m,0,0,n,n);const d=x.getImageData(0,0,n,n).data,q=[];for(let i=0;i<n*n;i++)if(i%n<1||i%n>n-2||i<n||i>=n*(n-1))q.push([d[i*4],d[i*4+1],d[i*4+2]]);
+ const av=[0,1,2].map(k=>q.reduce((s,p)=>s+p[k],0)/q.length);if(q.filter(p=>p.every((v,k)=>Math.abs(v-av[k])<16)).length>q.length*.95)v=`rgb(${av.map(Math.round).join()})`}catch(e){console.error(e)}EDG.set(a,v);render();if($('ce').open&&ph?.a===a)for(const id of VS)$(id).firstElementChild.outerHTML=phot({a,r:ph.r,...ph[id]})};m.onerror=()=>EDG.delete(a);m.src=u}
 // Кадр свого фото: для картки, h для шапки сторінки: r пропорції, x і y точка в центрі кадру (0..1), z розмір відносно «заповнити кадр»
-const hd=c=>c?.h?{...c,...c.h}:c,cut=c=>!!c?.a&&[c.r,c.x,c.y,c.z].every(Number.isFinite)&&c.r>0&&c.z>0,phot=c=>cut(c)?`<i class="ph"><i style="background-image:${cUrl(c)};--r:${c.r};--x:${c.x};--y:${c.y};--z:${c.z}"></i></i>`:'',bgOf=c=>cut(c)?'none':cUrl(c);
+const hd=c=>c?.h?{...c,...c.h}:c,cut=c=>!!c?.a&&[c.r,c.x,c.y,c.z].every(Number.isFinite)&&c.r>0&&c.z>0,phot=c=>cut(c)?`<i class="ph" style="background:${edge(c.a)||'#15171c'}"><i style="background-image:${cUrl(c)};--r:${c.r};--x:${c.x};--y:${c.y};--z:${c.z}"></i>${edge(c.a)===''?`<i class="bl" style="background-image:${cUrl(c)}"></i>`:''}</i>`:'',bgOf=c=>cut(c)?'none':cUrl(c);
 function setC(nc,nu=U){const w=[C,U];C=nc;U=nu;render();q[PDOC]=(q[PDOC]||Promise.resolve()).catch(()=>{}).then(putMeta).catch(e=>{if(C===nc){[C,U]=w;render()}oops(e)})}
 const mark=(k,alt)=>{const v=I[k];return v?.i&&/^data:image\/png;base64,[\w+/=]+$/.test(v.i)?`<img class="em" src="${v.i}" alt="">`:typeof v?.e==='string'&&v.e?`<i class="em">${esc(v.e.slice(0,40))}</i>`:alt||`<i class="dot" style="--c:${tint(k)}"></i>`},markB=(k,alt)=>`<span class="mk" data-ic="${esc(k)}" title="Змінити іконку">${mark(k,alt)}</span>`;
 const markI=(k,i)=>I[k]?markB(k):ic(i);
@@ -83,18 +87,20 @@ const toastC=m=>{$('cH').textContent=m;$('cH').scrollIntoView({block:'nearest'})
 $('cN').onclick=()=>useC({n:1});$('cB').onclick=()=>$('cF').click();
 $('cF').onchange=async()=>{const f=$('cF').files[0],k=cK;$('cF').value='';if(!f||!assets)return;const b=$('cB'),l=b.textContent;b.disabled=true;b.textContent='Завантажую…';
  try{let m;try{m=await createImageBitmap(f)}catch{toastC('Це фото не відкрилося. Збережіть його як JPEG або PNG і спробуйте ще раз.');return}
-  const z=Math.min(1,1600/Math.max(m.width,m.height)),c=document.createElement('canvas');c.width=Math.round(m.width*z);c.height=Math.round(m.height*z);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(m,0,0,c.width,c.height);
-  const u=await assets.upload(await new Promise((y,n)=>c.toBlob(v=>v?y(v):n(Error('blob')),'image/jpeg',.85)));cK=k;setC(C,[...U,u.id]);if($('cd').open)clist();photo(u.id,c.width/c.height)}
+  const z=Math.min(1,3840/Math.max(m.width,m.height)),c=document.createElement('canvas');c.width=Math.round(m.width*z);c.height=Math.round(m.height*z);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(m,0,0,c.width,c.height);
+  const u=await assets.upload(await new Promise((y,n)=>c.toBlob(v=>v?y(v):n(Error('blob')),f.type==='image/png'&&c.width*c.height<3e6?'image/png':'image/jpeg',.95)));cK=k;setC(C,[...U,u.id]);if($('cd').open)clist();photo(u.id,c.width/c.height,c.width)}
  catch(e){console.error(e);toastC(e?.code==='unsupported_type'?e.message:'Не вдалося завантажити фото. Спробуйте ще раз.')}finally{b.disabled=false;b.textContent=l}};
 // Редактор кадру: обидва зразки мають справжні пропорції картки й шапки, тож видно, як буде
 let ph=null;const mid=(v,a,b)=>Math.min(Math.max(v,Math.min(a,b)),Math.max(a,b)),rnd=v=>Math.round(v*1e4)/1e4,VS=['v1','v2'],start=()=>({x:.5,y:ph.r<1?.25:.5,z:1});
-async function photo(a,ratio){const k=cK;if(!ratio)try{const m=new Image;await new Promise((y,n)=>{m.onload=y;m.onerror=n;m.src=pUrl(a)});ratio=m.naturalWidth/m.naturalHeight}catch{return toastC('Фото ще не завантажилося. Спробуйте за кілька секунд.')}
+async function photo(a,ratio,px){const k=cK;if(!ratio)try{const m=new Image;await new Promise((y,n)=>{m.onload=y;m.onerror=n;m.src=pUrl(a)});ratio=m.naturalWidth/m.naturalHeight;px=m.naturalWidth}catch{return toastC('Фото ще не завантажилося. Спробуйте за кілька секунд.')}
  if(k!==cK||!(ratio>0))return;const was=[C[k],...Object.values(C)].find(c=>c?.a===a&&cut(c)),name=k==='work'?'Робота':fName(k),pick=({x,y,z})=>({x,y,z});
  const cw=document.querySelector('.board .cv,.board .nocv')?.clientWidth||Math.min(380,innerWidth-30),hw=Math.min(860,document.querySelector('.in').clientWidth-(innerWidth>860?48:28));
- ph={a,r:rnd(ratio)};ph.v1=was?pick(was):start();ph.v2=was?pick(hd(was)):start();
+ ph={a,r:rnd(ratio),px,hw,cw};ph.v1=was?pick(was):start();ph.v2=was?pick(hd(was)):start();
  $('ceT').textContent='Фото: '+name;for(const[id,w,h]of[['v1',cw,112],['v2',hw,170]]){const v=$(id),F=w/h;ph[id].min=Math.min(1,F/ratio,ratio/F);v.style.aspectRatio=w+'/'+h;v.style.maxWidth=w+'px';v.innerHTML=phot({a,r:ph.r,...ph[id]})+'<span></span>';v.lastChild.textContent=name}
  $('ce').showModal();$('ce').scrollTop=0;shot()}
-function shot(){for(const id of VS){const f=ph[id];for(const n of['x','y','z'])$(id).querySelector('.ph i').style.setProperty('--'+n,f[n]);$('r'+id[1]).value=Math.log(f.z/f.min)/Math.log(4/f.min)*100}}
+function shot(){for(const id of VS){const f=ph[id];for(const n of['x','y','z'])$(id).querySelector('.ph i').style.setProperty('--'+n,f[n]);$('r'+id[1]).value=Math.log(f.z/f.min)/Math.log(4/f.min)*100}
+ // Чи вистачає пікселів на чіткий екран
+ const need=(id,W,H)=>ph.px/(ph[id].z*Math.max(W,H*ph.r))<1.4,bad=[need('v1',ph.cw,112)&&'на картці',need('v2',ph.hw,170)&&'угорі сторінки'].filter(Boolean);$('ceQ').hidden=!bad.length;if(bad.length)$('ceQ').textContent=`Це фото має лише ${ph.px} пікселів завширшки, тому ${bad.join(' і ')} воно буде нечітким. Зменште його або візьміть більший файл.`}
 function move(id,dx,dy){const f=ph[id],v=$(id),W=v.clientWidth,H=v.clientHeight,w=f.z*Math.max(W,H*ph.r),h=w/ph.r,ax=W/2/w,ay=H/2/h;f.x=mid(mid(f.x,ax,1-ax)-dx/w,ax,1-ax);f.y=mid(mid(f.y,ay,1-ay)-dy/h,ay,1-ay);shot()}
 function zoom(id,k){const f=ph[id];f.z=mid(f.z*k,f.min,4);shot()}
 for(const id of VS){const v=$(id),pt=new Map;v.onpointerdown=e=>{if(e.button)return;v.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY])};
