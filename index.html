@@ -91,9 +91,9 @@ li.new{background:color-mix(in srgb,var(--pri) 9%,transparent)}
 /* Усі задачі: дошка проєктів. Один проєкт: простий список */
 [data-scope=one] .in{max-width:860px}[data-scope=one] .cols{grid-template-columns:minmax(0,1fr)}[data-scope=one] h1{font-size:30px;display:flex;align-items:center;gap:12px}[data-scope=one] h1 .dot{width:14px;height:14px}
 #pp{height:8px;margin-top:12px;color:var(--c)}
-.board{columns:320px 3;column-gap:14px}#list .board{margin-top:12px}#list .board .card{margin:0 0 12px}.board .card{break-inside:avoid;border-top:3px solid var(--c)}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(min(250px,100%),(100% - 28px)/3),1fr));gap:14px}#list .board{margin:12px 0}#list .board .card{margin:0}.board .card{display:flex;flex-direction:column;min-width:0;container-type:inline-size;border-top:3px solid var(--c)}
 .board .gh{display:flex;align-items:center;gap:8px;width:100%;text-align:start;padding:10px 14px 0;min-height:44px;font-size:16px;font-weight:700}.board .gh span{flex:1;overflow-wrap:anywhere}.board .gh small{font-weight:400;font-size:14px;color:var(--dim)}.board .gh:hover span{text-decoration:underline}
-.board .progress{width:auto;margin:6px 14px 12px;color:var(--c)}.board .free{color:var(--dim);padding:0 14px 6px}.board .plus{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 14px;color:var(--dim);border-top:1px solid var(--line)}.board .plus:hover{background:var(--soft);color:var(--ink)}
+.board .progress{width:auto;margin:6px 14px 12px;color:var(--c)}.board .free{color:var(--dim);padding:0 14px 6px}.board .plus{margin-top:auto;display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 14px;color:var(--dim);border-top:1px solid var(--line)}.board .plus:hover{background:var(--soft);color:var(--ink)}
 .board .body small span:first-child,[data-solo=true] .body small span:first-child{display:none}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:0 14px;flex-wrap:wrap}.bar .link{margin-top:16px}
 .cv{position:relative;background-size:cover;background-position:center;color:#fff}.cv::before{content:"";position:absolute;inset:0;background:linear-gradient(#0a0d1a26,#0a0d1acc)}.cv>*{position:relative}
@@ -158,6 +158,7 @@ h3{margin:4px 0 6px!important;font-size:16px}#pf h2,#rf h2{font-size:20px;overfl
 @media(max-width:1080px){.cols{grid-template-columns:minmax(0,1fr)}#panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0 14px;align-items:start}}
 @media(max-width:860px){#menu{display:grid}.main{margin:0}#side{transform:translateX(-101%);visibility:hidden;transition:transform .2s,visibility .2s;width:min(290px,86vw)}#side.open{transform:none;visibility:visible}#side nav button{min-height:46px}.topbar{padding:8px 12px}.in{padding:16px 14px 100px}.stats{grid-template-columns:1fr 1fr;gap:10px}}
 @media(min-width:861px){#shade{display:none}}
+@container(max-width:350px){.board li.t{grid-template-columns:40px minmax(0,1fr) auto}.board .bell{width:34px}.board .acts{grid-column:3;grid-row:1}.board .tm{grid-column:2/-1;grid-row:2;padding:0 4px 8px;text-align:start;display:flex;gap:8px;align-items:baseline}.board .tm:empty{display:none}}
 @media(max-width:560px){.cap .select{flex:1 1 40%;max-width:none;height:44px}.cap #qw{flex-basis:32%}.cap #qx{flex-basis:56%}.cap .btn{flex:1 0 auto;height:44px}.cap .sp{display:none}.tabs{display:flex}.tabs button{flex:auto;padding:0 6px}.two{gap:8px}.stats .card{padding:12px}.stats b{font-size:20px}li.t{grid-template-columns:40px minmax(0,1fr) auto auto;padding-inline:2px}.ck{width:40px}.bell{width:36px}.cap .mic{flex:0 0 44px}}
 @media(max-width:600px){dialog,#rd{margin:auto 0 0;height:auto;max-height:92%;width:100%;border-radius:16px 16px 0 0}}
 </style></head><body>
