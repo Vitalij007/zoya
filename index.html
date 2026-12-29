@@ -27,7 +27,7 @@ h1,h2,h3,p{margin:0}
 #side{position:fixed;inset:0 auto 0 0;width:248px;background:var(--card);border-right:1px solid var(--line);padding:14px 12px;display:flex;flex-direction:column;gap:2px;overflow-y:auto;z-index:20}
 .logo{display:flex;align-items:center;gap:9px;font-size:20px;font-weight:700;color:var(--pri);padding:4px 8px 12px}.logo svg{width:22px;height:22px}.logo .wm{height:26px;width:auto;color:var(--ink)}.wo{stroke:var(--pri)}#gate .logo .wm{height:38px}
 #side h2{font-size:13px;font-weight:500;color:var(--dim);padding:14px 8px 4px}
-#side nav{display:grid;gap:2px}
+#side nav{flex:1;display:flex;flex-direction:column;gap:2px}#side nav .ft{margin-top:auto}.ft::before{content:"";display:block;height:1px;background:var(--line);margin:10px 0 8px}
 #side nav button{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:0 8px;border-radius:8px;text-align:start;font-weight:500}
 #side nav button:hover{background:var(--soft)}#side nav .on{background:var(--soft);font-weight:700}
 #side nav button>span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#side nav small{font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
