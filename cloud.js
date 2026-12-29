@@ -44,20 +44,13 @@ const assets={async upload(blob){const m=await createImageBitmap(blob);let d='';
   const id=crypto.randomUUID();await F.setDoc(at('p',id),{d});urls.set(id,d);return{id}},
  delete:id=>F.deleteDoc(at('p',id))};
 
-// ── Файли, диктування й сповіщення засобами браузера ──
+// ── Файли й сповіщення засобами браузера ──
 const downloads={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:filename.endsWith('csv')?'text/csv;charset=utf-8':'application/json'}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}};
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-const dictation=SR&&(()=>{let r=null,h={};const st=s=>h.state?.({state:s});
- return{active:()=>!!r,stop(){r?.stop()},onPartial:f=>h.partial=f,onFinal:f=>h.final=f,onState:f=>h.state=f,
-  start:({language}={})=>new Promise((ok,no)=>{r=new SR;r.lang=language==='uk'?'uk-UA':language||navigator.language;r.continuous=r.interimResults=true;let on=false,fail=null;st('starting');
-   r.onstart=()=>{on=true;st('listening');ok()};r.onerror=e=>{fail=e.error==='not-allowed'||e.error==='service-not-allowed'?'not_granted':e.error==='language-not-supported'?'unavailable':'stopped'};
-   r.onresult=e=>{let part='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)h.final?.({text:t});else part+=t}if(part)h.partial?.({text:part})};
-   r.onend=()=>{r=null;st('idle');if(!on)no({code:fail||'stopped'})};try{r.start()}catch(e){r=null;st('idle');no({code:'unavailable'})}})}})();
 const desktop='Notification'in window&&!/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)&&{
  permissions:{state:async n=>n!=='notifications'?'none':{default:'prompt',granted:'granted'}[Notification.permission]||'blocked',request:async()=>Notification.permission==='default'?Notification.requestPermission():0},
  notification:{show:async({body})=>{if(Notification.permission==='granted'){const n=new Notification('ZOYA',{body,icon:'logo-192.png'});n.onclick=()=>{focus();n.close()}}}},
  app:{dock:{setIcon:async()=>{},setBadge:async n=>+n?navigator.setAppBadge?.(+n):navigator.clearAppBadge?.()}}};
-const caps={db,user:{id:async()=>user.uid},assets,downloads,dictation:dictation||null,desktop:desktop||null};
+const caps={db,user:{id:async()=>user.uid},assets,downloads,desktop:desktop||null};
 window.claude={use:n=>signed.then(()=>caps[n]??null)};
 
 // ── Мій акаунт ──

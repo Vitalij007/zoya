@@ -243,17 +243,32 @@ $('hideAi').onclick=()=>{$('said').hidden=true;fresh.clear();render()};
 
 // Диктування
 let base='',lang='uk',dq=$('q');
-function micOn(el=$('q')){dq=el;base=dq.value;dict.start(lang?{language:lang}:undefined).catch(e=>{
- if(e.code==='unavailable'&&lang){lang='';toast('Українська для диктування тут недоступна. Натисніть ще раз, щоб диктувати мовою браузера.')}
- else if(e.code==='unavailable'||e.code==='not_granted'){dict=null;keyMic(el)}
- else if(e.code!=='stopped')toast('Не вдалося почати запис. Спробуйте ще раз.')})}
-// Немає розпізнавання в браузері (Safari, Firefox): ставимо курсор у поле й підказуємо системне диктування
-function keyMic(el){el.focus();toast(/iPhone|iPad|Android/i.test(navigator.userAgent)||navigator.maxTouchPoints>1?'Натисніть мікрофон на клавіатурі й говоріть.':/Mac/.test(navigator.userAgent)?'Тут диктує сам Mac: натисніть клавішу з мікрофоном (F5) або меню «Редагування», «Почати диктування».':'Тут диктує сам комп’ютер. У Windows натисніть Win + H.')}
+function micOn(el=$('q')){dq=el;base=dq.value;dict.start(lang?{language:lang}:undefined).catch(e=>micErr(e.code))}
+function micErr(c){
+ if(c==='unavailable'&&dict!==brD&&brD){dict=brD;micSetup();toast('Натисніть «Диктувати» ще раз.')}
+ else if(c==='unavailable'&&lang){lang='';toast('Українська для диктування тут недоступна. Натисніть ще раз, щоб диктувати мовою браузера.')}
+ else if(c==='service')keyMic(dq,'Увімкніть «Диктування» в параметрах пристрою, розділ «Клавіатура», і натисніть ще раз.')
+ else if(c==='not_granted')keyMic(dq,'Немає доступу до мікрофона. Дозвольте його цій сторінці й натисніть ще раз.')
+ else if(c==='unavailable'){dict=null;keyMic(dq)}
+ else if(c==='silent')toast('Нічого не почув. Натисніть «Диктувати» ще раз.')
+ else if(c!=='stopped')toast('Не вдалося почати запис. Спробуйте ще раз.')}
+// Немає розпізнавання в браузері (Firefox): ставимо курсор у поле й підказуємо системне диктування
+function keyMic(el,m){el.focus();toast(m||(/iPhone|iPad|Android/i.test(navigator.userAgent)||navigator.maxTouchPoints>1?'Натисніть мікрофон на клавіатурі й говоріть.':/Mac/.test(navigator.userAgent)?'Тут диктує сам Mac: натисніть клавішу з мікрофоном (F5) або меню «Редагування», «Почати диктування».':'Тут диктує сам комп’ютер. У Windows натисніть Win + H.'))}
 for(const[b,f]of[['mic','q'],['cmic','cq']])$(b).onclick=()=>!dict?keyMic($(f)):dict.active()?dict.stop():micOn($(f));
 function micSetup(){
  dict.onPartial(({text})=>{dq.value=(base+(text&&base&&!/\s$/.test(base)&&!/^\s/.test(text)?' ':'')+text).trimStart()});
- dict.onFinal(({text})=>{base=(base+text).trimStart();dq.value=base});
+ dict.onFinal(({text})=>{base=(base+(text&&base&&!/\s$/.test(base)&&!/^\s/.test(text)?' ':'')+text).trimStart();dq.value=base});
  dict.onState(({state})=>{for(const b of[$('mic'),$('cmic')]){b.textContent=state==='idle'?'Диктувати':state==='starting'?'Вмикаю…':'Зупинити';b.classList.toggle('on',state==='listening')}})}
+// Розпізнавання самого браузера (Safari, Chrome). Увесь текст запису збираємо щоразу заново, бо Safari надсилає фрази повторно
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition,brD=SR?(()=>{let r=null,h={};const st=state=>h.s?.({state});
+ return{active:()=>!!r,stop(){r?.stop()},onPartial:f=>h.p=f,onFinal:f=>h.f=f,onState:f=>h.s=f,
+  start:({language}={})=>new Promise((ok,no)=>{const me=r=new SR;let on=false,err='',txt='';me.lang=language==='uk'?'uk-UA':language||navigator.language;me.continuous=me.interimResults=true;st('starting');
+   me.onstart=()=>{on=true;st('listening');ok()};
+   me.onerror=e=>{err={'not-allowed':'not_granted','service-not-allowed':'service','language-not-supported':'unavailable','no-speech':'silent',aborted:'stopped'}[e.error]||'failed'};
+   me.onresult=e=>{txt=[...e.results].map(x=>x[0].transcript.trim()).filter(Boolean).join(' ');h.p?.({text:txt})};
+   me.onend=()=>{r=null;if(txt)h.f?.({text:txt});st('idle');if(!on)no({code:err||'stopped'});else if(err&&!txt)micErr(err)};
+   try{me.start()}catch(e){r=null;st('idle');no({code:'failed'})}})}})():null;
+if(brD){dict=brD;micSetup()}
 
 // Редактор
 function edit(id,from){const t=T.get(id);if(!t)return;cur=id;draft=from||{lv:lvl(t),dur:t.dur,steps:t.steps.map(s=>({...s}))};const v=from||t;
@@ -408,7 +423,7 @@ function hotBack(){if(!hotD||!ready)return;const d=hotD;hotD=null;if(d.q&&!$('q'
 window.claude?.hot?.snapshot?.(()=>({q:$('q').value,view,flt,cur,f:cur?form():null,page,conv,cq:$('cq').value}));
 window.claude?.hot?.ready?.(d=>{hotD=d||null;hotBack()});
 use('sample').then(async s=>{sample=s;$('ai').hidden=!s;render();if(page==='chat')drawChat();lim=await s?.limits().catch(()=>null);$('web').hidden=!lim?.webSearch});
-use('dictation').then(d=>{dict=d;if(d)micSetup()});
+use('dictation').then(d=>{if(d&&!dict?.active()){dict=d;micSetup()}});
 use('assets').then(a=>{assets=a});addEventListener('photos',()=>{render();if($('cd').open)clist()});addEventListener('unsaved',e=>oops(e.detail));
 use('downloads').then(d=>{saver=d});
 use('desktop').then(d=>{desk=d;if(d)deskSetup().catch(console.error)});
