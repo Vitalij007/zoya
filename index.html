@@ -2,7 +2,7 @@
 <html lang="uk"><head><meta charset="utf-8">
 <title>ZOYA</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.google.com; connect-src 'self' https://*.googleapis.com; frame-src https://*.firebaseapp.com https://*.web.app; base-uri 'none'; form-action 'self'">
-<meta name="description" content="ZOYA: планувальник задач із проєктами, важливістю та нагадуваннями.">
+<meta name="description" content="ZOYA: планувальник задач із проєктами, пріоритетами та нагадуваннями.">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.ico?2" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" sizes="192x192" href="logo-192.png"><link rel="apple-touch-icon" href="logo-180.png"><meta name="theme-color" content="#4f52e0">
@@ -76,7 +76,7 @@ li.new{background:color-mix(in srgb,var(--pri) 9%,transparent)}
 .body small{display:flex;gap:2px 12px;flex-wrap:wrap;color:var(--dim);font-size:13.5px;margin-top:2px}
 .body small span:first-child{display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
 .done .body b,.sd{text-decoration:line-through;color:var(--dim)}
-.body small .lv{color:var(--c);font-weight:600}.lv1{--c:var(--red)}.lv2{--c:light-dark(#a85800,#ffb84d)}.lv3{--c:var(--pri)}.lv4{--c:var(--dim)}.lh{border-left:4px solid var(--c)}
+.body small .lv{color:var(--c);font-weight:600}.lv1{--c:var(--red)}.lv2{--c:light-dark(#a85800,#ffb84d)}.lv3{--c:var(--pri)}.lh{border-left:4px solid var(--c)}
 .body .nt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;color:var(--dim);white-space:pre-line;overflow-wrap:anywhere}
 .tm{font-weight:700;padding:11px 4px;font-variant-numeric:tabular-nums;text-align:end}.tm small{display:block;font-weight:400;font-size:13.5px;color:var(--dim)}
 .bell{width:44px;height:44px;display:grid;place-items:center;border-radius:8px;color:var(--dim)}.bell:hover{background:var(--soft);color:var(--ink)}.bell.set{color:var(--pri)}.bell.set svg{fill:currentColor}
@@ -121,7 +121,7 @@ li.new{background:color-mix(in srgb,var(--pri) 9%,transparent)}
 .cg .sel{border-color:var(--pri);background:color-mix(in srgb,var(--pri) 10%,transparent)}.cds{display:flex;gap:3px;align-items:center;min-height:8px;font-size:12px;line-height:1;color:var(--dim)}.cds .dot{width:7px;height:7px}.cts{display:none}
 @container(min-width:640px){.cg button{min-height:104px;align-items:stretch;text-align:start;border-color:var(--line);padding:5px 6px}.cg b{align-self:start}.cds{display:none}.cts{display:grid;gap:3px;font-size:13px;line-height:1.3}.cts i{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:3px solid var(--c);padding-left:5px}.cts small{color:var(--dim);font-size:13px}}
 @media(min-width:1180px){[data-scope=all] .calw{grid-template-columns:minmax(0,1fr) 380px}}
-.rp button{display:flex;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:10px 14px;text-align:start;border-top:1px solid var(--line)}.rp button:hover{background:var(--soft)}.rp small{color:var(--dim);font-size:14px;white-space:nowrap}
+
 @media(max-width:400px){.tabs button{padding:0 3px;font-size:14px}}
 /* Чат */
 #chat{display:none}[data-scope=chat] .in{max-width:900px;padding-bottom:16px}[data-scope=chat] .in>*{display:none}[data-scope=chat] .in>#chat{display:flex;flex-direction:column;height:calc(100dvh - 101px);min-height:380px}
@@ -158,7 +158,7 @@ h3{margin:4px 0 6px!important;font-size:16px}#pf h2,#rf h2{font-size:20px;overfl
 @media(max-width:1080px){.cols{grid-template-columns:minmax(0,1fr)}#panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0 14px;align-items:start}}
 @media(max-width:860px){#menu{display:grid}.main{margin:0}#side{transform:translateX(-101%);visibility:hidden;transition:transform .2s,visibility .2s;width:min(290px,86vw)}#side.open{transform:none;visibility:visible}#side nav button{min-height:46px}.topbar{padding:8px 12px}.in{padding:16px 14px 100px}.stats{grid-template-columns:1fr 1fr;gap:10px}}
 @media(min-width:861px){#shade{display:none}}
-@media(max-width:560px){.cap .select{flex:1 1 40%;max-width:none;height:44px}.cap .btn{flex:1 0 auto;height:44px}.cap .sp{display:none}.tabs{display:flex}.tabs button{flex:auto;padding:0 6px}.two{gap:8px}.stats .card{padding:12px}.stats b{font-size:20px}li.t{grid-template-columns:40px minmax(0,1fr) auto auto;padding-inline:2px}.ck{width:40px}.bell{width:36px}.cap .mic{flex:0 0 44px}}
+@media(max-width:560px){.cap .select{flex:1 1 40%;max-width:none;height:44px}.cap #qw{flex-basis:32%}.cap #qx{flex-basis:56%}.cap .btn{flex:1 0 auto;height:44px}.cap .sp{display:none}.tabs{display:flex}.tabs button{flex:auto;padding:0 6px}.two{gap:8px}.stats .card{padding:12px}.stats b{font-size:20px}li.t{grid-template-columns:40px minmax(0,1fr) auto auto;padding-inline:2px}.ck{width:40px}.bell{width:36px}.cap .mic{flex:0 0 44px}}
 @media(max-width:600px){dialog,#rd{margin:auto 0 0;height:auto;max-height:92%;width:100%;border-radius:16px 16px 0 0}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -183,8 +183,8 @@ h3{margin:4px 0 6px!important;font-size:16px}#pf h2,#rf h2{font-size:20px;overfl
 <textarea id="q" rows="1" aria-label="Нова задача" placeholder="Що треба зробити? Напишіть або надиктуйте все одразу"></textarea>
 <div class="row"><select class="select" id="qa" aria-label="Сфера або проєкт"></select>
 <select class="select" id="qd" aria-label="Скільки часу виділити"></select>
-<select class="select" id="qw" aria-label="Коли зробити"><option value="0">Сьогодні</option><option value="1">Завтра</option><option value="">Без терміну</option></select>
-<select class="select" id="qx" aria-label="Важливість"><option value="1">Суперважлива</option><option value="2">Важлива</option><option value="3" selected>Звичайна</option><option value="4">Неважлива</option></select><span class="sp"></span>
+<select class="select" id="qw" aria-label="Термін виконання"><option value="0">Сьогодні</option><option value="1">Завтра</option><option value="">Без терміну</option></select>
+<select class="select" id="qx" aria-label="Пріоритет"><option value="3" selected>Звичайний пріоритет</option><option value="2">Високий пріоритет</option><option value="1">Критичний пріоритет</option></select><span class="sp"></span>
 <button class="btn mic" type="button" id="mic" aria-label="Диктувати" title="Диктувати"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg></button>
 <button class="btn" type="button" id="ai" hidden>Claude, розклади</button>
 <button class="btn btn-primary" id="add">Додати</button></div></form>
@@ -192,19 +192,16 @@ h3{margin:4px 0 6px!important;font-size:16px}#pf h2,#rf h2{font-size:20px;overfl
 <div class="card note" id="smp" hidden><p>Це приклади. Натисніть квадратик, щоб виконати задачу, або саму задачу, щоб змінити її.</p><button class="link" id="smpX">Прибрати приклади</button></div>
 <div class="card note" id="inst" hidden><p></p><button class="link" id="instB"></button></div>
 <div class="stats" id="stats"></div>
-<div class="cols"><div><div class="bar"><div class="tabs" id="tabs"></div><button class="link" id="plan" hidden>Claude, сплануй день</button><button class="link" id="rank" hidden>Claude, розстав важливість</button></div><div id="list"><p class="empty">Завантажую задачі…</p></div></div><div id="panels"></div></div>
+<div class="cols"><div><div class="bar"><div class="tabs" id="tabs"></div><button class="link" id="plan" hidden>Claude, сплануй день</button><button class="link" id="rank" hidden>Claude, розстав пріоритети</button></div><div id="list"><p class="empty">Завантажую задачі…</p></div></div><div id="panels"></div></div>
 </main></div>
 <dialog id="dlg" aria-label="Задача"><form id="ed" method="dialog">
 <label>Задача<input class="input" id="eT" autocomplete="off"></label>
 <label>Нотатка<textarea class="textarea" id="eO" rows="3" placeholder="Деталі, посилання, телефони"></textarea></label>
 <div><h3>Скільки часу виділити</h3><div class="chips" id="eL" role="group" aria-label="Скільки часу виділити"></div></div>
-<div><h3>Важливість</h3><div class="chips" id="eV" role="group" aria-label="Важливість"></div><p class="hint" id="eVh" style="padding:6px 0 0;margin:0"></p></div>
-<label>Складність<select class="select" id="eW"><option value="">Звичайна</option><option value="hard">Важка, на ранок</option><option value="easy">Легка, на потім</option></select></label>
+<div class="two"><label>Пріоритет<select class="select" id="eV"><option value="3" selected>Звичайний</option><option value="2">Високий</option><option value="1">Критичний</option></select></label><label>Сфера або проєкт<select class="select" id="eA"></select></label></div>
 <label>Кому передзвонити<input class="input" id="eC" autocomplete="off" maxlength="120" placeholder="Ім’я, якщо це дзвінок"></label>
-<div><h3>Коли зробити</h3><div class="chips" id="eK" role="group" aria-label="Коли зробити"></div><p class="hint" id="eKh" style="padding:6px 0 0;margin:0" hidden>Задача чекатиме у вкладці «Без терміну», доки ви не виберете день.</p></div>
-<div class="two"><label>Термін виконання<input class="input" id="eU" type="date"></label><label>Сфера або проєкт<select class="select" id="eA"></select></label>
-<label class="mv">Повтор<select class="select" id="eR"><option value="">Не повторювати</option><option value="day">Щодня</option><option value="wd">У будні</option><option value="week">Щотижня</option><option value="month">Щомісяця</option></select></label>
-<label>У списку з дня<input class="input" id="eD" type="date"></label><label>Почати о<input class="input" id="eH" type="time"></label></div>
+<div><h3>Термін виконання</h3><div class="chips" id="eK" role="group" aria-label="Термін виконання"></div><p class="hint" id="eKh" style="padding:6px 0 0;margin:0" hidden>Задача чекатиме у вкладці «Без терміну», доки ви не виберете день.</p></div>
+<div class="two"><label>Дата<input class="input" id="eU" type="date"></label><label>Почати о<input class="input" id="eH" type="time"></label></div>
 <label>Нагадати<select class="select" id="eN"><option value="">Без нагадування</option><option value="0">У цей час</option><option value="10">За 10 хвилин</option><option value="30">За 30 хвилин</option><option value="60">За годину</option><option value="1440">За день</option><option value="at">Свій день і час</option></select></label><label id="eMl" hidden>Коли нагадати<input class="input" id="eM" type="datetime-local"></label>
 <a class="link" id="gc" target="_blank" rel="noopener" hidden>Додати в Google Календар, щоб нагадав телефон</a>
 <div><h3>Етапи</h3><div id="eS"></div><div class="row"><button class="btn" type="button" id="sAdd">Додати етап</button><button class="btn" type="button" id="sAi" hidden>Claude, розбий на етапи</button></div></div>
