@@ -5,7 +5,7 @@
 <meta name="description" content="ZOYA: планувальник задач із проєктами, важливістю та нагадуваннями.">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#4f52e0">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" sizes="192x192" href="zoya-192.png"><link rel="apple-touch-icon" href="zoya-180.png"><meta name="theme-color" content="#4f52e0">
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="daisy.css">
 <style>
@@ -116,6 +116,7 @@ li.new{background:color-mix(in srgb,var(--pri) 9%,transparent)}
 @media(max-width:860px){[data-scope=chat] .in>#chat{height:calc(100dvh - 93px)}}
 @media(max-width:560px){.chh .select{flex:1;max-width:none}.chh h1{flex-basis:100%}}
 /* Вхід */
+.logo img{border-radius:24%;display:block}
 #auth{position:fixed;inset:0;z-index:60;background:var(--page);display:grid;place-items:center;padding:20px;overflow-y:auto}body:not([data-auth=in])>aside,body:not([data-auth=in])>.main{visibility:hidden}
 #auth .card{width:100%;max-width:400px;margin:0;padding:28px 24px;display:grid;gap:14px}#auth h1{font-size:24px;line-height:1.25}#auth p{color:var(--dim)}#auth .btn{width:100%;min-height:48px;gap:10px}#auth .cerr,#acN.cerr{color:var(--red)}#auth .cerr:empty,#acN:empty{display:none}#auth .logo{padding:0}#auth small{color:var(--dim);font-size:13px}#auth a,#acd a{color:var(--pri)}
 #acd form{display:grid;gap:12px;padding:20px 20px calc(20px + env(safe-area-inset-bottom))}#acd h2{padding:0}#acd p{overflow-wrap:anywhere}#acd .btn{width:100%}
@@ -147,9 +148,9 @@ h3{margin:4px 0 6px!important;font-size:16px}#pf h2,#rf h2{font-size:20px;overfl
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></symbol>
 <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 20.500h4"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/></symbol><symbol id="i-tel" viewBox="0 0 24 24"><path d="M5 4h4l1.500 5-2 1.500a12 12 0 0 0 5 5l1.500-2 5 1.500v4a1.500 1.500 0 0 1-1.500 1.500A16 16 0 0 1 3.500 5.500 1.500 1.500 0 0 1 5 4z"/></symbol><symbol id="i-img" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.500"/><path d="m4 17 5-4 3 2.500 4-4.500 4.500 5"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 5h14a1.500 1.500 0 0 1 1.500 1.500v9A1.500 1.500 0 0 1 19 17h-7l-5 4v-4H5a1.500 1.500 0 0 1-1.500-1.500v-9A1.500 1.500 0 0 1 5 5z"/><path d="M8 9.500h8M8 12.500h5"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M12 4v11m0 0 4.500-4.500M12 15l-4.500-4.500M4.500 19.500h15"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01"/></symbol>
 </defs></svg>
-<section id="auth" hidden><div class="card"><div class="logo"><svg class="i" aria-hidden="true"><use href="#i-ok"/></svg>ZOYA</div><h1>Ваші задачі в одному місці</h1><p id="aP">Увійдіть, щоб мати свої задачі на телефоні й комп’ютері. Їх бачитимете лише ви.</p>
+<section id="auth" hidden><div class="card"><div class="logo"><img src="zoya-192.png" alt="" width="56" height="56">ZOYA</div><h1>Ваші задачі в одному місці</h1><p id="aP">Увійдіть, щоб мати свої задачі на телефоні й комп’ютері. Їх бачитимете лише ви.</p>
 <p class="cerr" id="aErr" role="alert"></p><button class="btn btn-primary" id="aB">Увійти через Google</button><small><a href="privacy.html" target="_blank">Як ми зберігаємо ваші дані</a></small></div></section>
-<aside id="side" aria-label="Проєкти"><div class="logo"><svg class="i" aria-hidden="true"><use href="#i-ok"/></svg>ZOYA</div><nav id="nav"></nav></aside><div id="shade" hidden></div>
+<aside id="side" aria-label="Проєкти"><div class="logo"><img src="zoya-192.png" alt="" width="32" height="32">ZOYA</div><nav id="nav"></nav></aside><div id="shade" hidden></div>
 <div class="main"><div class="topbar"><button class="ib" id="menu" aria-label="Проєкти" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button><input class="input" id="find" type="search" placeholder="Пошук" aria-label="Пошук"><span class="sp"></span><button class="ib" id="acc" aria-label="Мій акаунт" hidden><svg class="i" aria-hidden="true"><use href="#i-user"/></svg></button><button class="ib" id="th" aria-label="Світла чи темна тема"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg></button></div>
 <main class="in">
 <section id="chat" aria-label="Чат з Claude"><div class="chh"><h1>Чат з Claude</h1><select class="select" id="chs" aria-label="Попередні розмови" hidden></select><button class="btn" id="chn">Нова розмова</button><button class="btn del" id="chd" hidden>Видалити</button></div>

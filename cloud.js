@@ -55,7 +55,7 @@ const dictation=SR&&(()=>{let r=null,h={};const st=s=>h.state?.({state:s});
    r.onend=()=>{r=null;st('idle');if(!on)no({code:fail||'stopped'})};try{r.start()}catch(e){r=null;st('idle');no({code:'unavailable'})}})}})();
 const desktop='Notification'in window&&!/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)&&{
  permissions:{state:async n=>n!=='notifications'?'none':{default:'prompt',granted:'granted'}[Notification.permission]||'blocked',request:async()=>Notification.permission==='default'?Notification.requestPermission():0},
- notification:{show:async({body})=>{if(Notification.permission==='granted'){const n=new Notification('ZOYA',{body,icon:'icon-192.png'});n.onclick=()=>{focus();n.close()}}}},
+ notification:{show:async({body})=>{if(Notification.permission==='granted'){const n=new Notification('ZOYA',{body,icon:'zoya-192.png'});n.onclick=()=>{focus();n.close()}}}},
  app:{dock:{setIcon:async()=>{},setBadge:async n=>+n?navigator.setAppBadge?.(+n):navigator.clearAppBadge?.()}}};
 const caps={db,user:{id:async()=>user.uid},assets,downloads,dictation:dictation||null,desktop:desktop||null};
 window.claude={use:n=>signed.then(()=>caps[n]??null)};
